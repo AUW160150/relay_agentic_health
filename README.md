@@ -35,7 +35,6 @@ Built for the Gemini 4 NYC hackathon. Independent concept; not affiliated with o
 
 ## Status
 
-As of 21 November 2026.
 
 | Area | State |
 |---|---|
