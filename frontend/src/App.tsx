@@ -122,7 +122,14 @@ function TopBar() {
     setMenu(false); stopVoice(); logout()
     try { await login(id, 'demo') } catch (e: any) { toast(e.message) }
   }
-  const reset = async () => { setMenu(false); if (confirm('Reset the study to its starting state? This clears the build, the signatures and the audit trail for everyone.')) await api('/api/reset', { method: 'POST' }) }
+  // Reset clears the study for everyone and takes this person back to the landing page. Signing out first
+  // closes the socket, so the server's "reset" broadcast cannot sign this browser back in.
+  const reset = async () => {
+    setMenu(false)
+    if (!confirm('Reset the study to its starting state? This clears the build, the signatures and the audit trail for everyone, and signs you out.')) return
+    stopVoice(); logout()
+    try { await api('/api/reset', { method: 'POST' }) } catch (e: any) { toast(e.message) }
+  }
   return (
     <header className="top" data-no-shot>
       <Brand />
