@@ -75,14 +75,22 @@ export function Amendment() {
 
 // ------------------------------------------------------------------ Schedule
 export function Schedule() {
-  const { snap, cb, v1, canEdit } = useCb()
+  const { snap, cb: draft, v1, canEdit } = useCb()
+  const so = snap.schedule_options
+  const picked = so?.chosen ? so.options[so.chosen] : null
+  // Between the sponsor's choice and the CRO's build the casebook is still v1: show the schedule as chosen.
+  const planned = !canEdit && !snap.has_v2 && snap.flow.global === 'handoff_build' && picked
+  const cb = planned ? picked : draft
+  const src = picked?.event_source ?? {}
   const old = new Set(v1.events.map((e: any) => e.id))
   const groups = cb.event_groups.map((g: any) => ({ ...g, n: cb.events.filter((e: any) => e.group === g.id).length })).filter((g: any) => g.n)
   const ordered = groups.flatMap((g: any) => cb.events.filter((e: any) => e.group === g.id))
   return (
     <>
       <PH title="Schedule" sub="Forms collected at each event. Tick a cell to assign a form to an event." />
-      <Locked canEdit={canEdit} signed={snap.has_v2} />
+      {planned
+        ? <div className="note blue"><b>Planned schedule, option {so.chosen}.</b> This is the schedule the sponsor chose. The CRO enters it in the casebook next; nothing is live yet. <a onClick={() => set({ page: 'candidates' })}>Compare the candidates</a></div>
+        : <Locked canEdit={canEdit} signed={snap.has_v2} />}
       <div className="schedwrap"><table className="sched">
         <thead>
           <tr><th className="l">Event group</th>{groups.map((g: any) => <th key={g.id} className="l" colSpan={g.n} style={{ textAlign: 'center' }}>{g.label}</th>)}</tr>
@@ -91,6 +99,7 @@ export function Schedule() {
         <tbody>
           <tr className="meta"><td style={{ textAlign: 'left' }}>Study day</td>{ordered.map((e: any) => <td key={e.id} className={old.has(e.id) ? '' : 'new'}>{e.day ?? ''}</td>)}</tr>
           <tr className="meta"><td style={{ textAlign: 'left' }}>Window (days)</td>{ordered.map((e: any) => <td key={e.id} className={old.has(e.id) ? '' : 'new'}>{fmtWin(e)}</td>)}</tr>
+          {ordered.some((e: any) => !old.has(e.id) && src[e.id]?.page) && <tr className="meta"><td style={{ textAlign: 'left' }}>Protocol page</td>{ordered.map((e: any) => <td key={e.id} className={old.has(e.id) ? '' : 'new'}>{!old.has(e.id) && src[e.id]?.page && <a title={src[e.id].change_id ?? ''} onClick={() => set({ pdf: { page: src[e.id].page, quote: src[e.id].quote } })}>{src[e.id].page}</a>}</td>)}</tr>}
           {cb.forms.map((f: any) => (
             <tr key={f.id}><td className="name nw"><b>{f.id}</b> <span className="muted">{f.label}</span></td>
               {ordered.map((e: any) => {
@@ -100,7 +109,7 @@ export function Schedule() {
                     onClick={() => op({ kind: 'assign_form', target_id: f.id, event_ids: [e.id] })}>{on ? '✓' : ''}</button></td>
               })}</tr>))}
         </tbody></table></div>
-      <p className="muted">⚡ created by a dynamic rule · green = new in this draft</p>
+      <p className="muted">⚡ created by a dynamic rule · green = new in this {planned ? 'plan' : 'draft'} · the page number under a new visit opens the protocol change behind it</p>
     </>
   )
 }

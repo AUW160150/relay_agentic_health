@@ -7,7 +7,7 @@ import { startVoice, stopVoice } from './voice'
 import { AiRecord, Audit, Brand, Chrome, Compare } from './edc/Shared'
 import { Amendment, Codelists, Events, Forms, Review, Rules, Schedule, Tests } from './edc/Studio'
 import { Changes, Deployment, Rollout, Transition, Versions } from './edc/CroSite'
-import { Billing } from './edc/Billing'
+import { Candidates } from './edc/Candidates'
 import { AgentBar, Cursor, Dot, GatePanel, Heard, NextSteps, PdfDialog, ProofRail, ProtocolPage, SayBox, SignDialog } from './overlay/Overlay'
 
 // The orchestrator asks this browser to act; the action layer does it and reports back.
@@ -26,7 +26,7 @@ on('halt', () => halt())
 const PAGES: Record<string, () => React.JSX.Element> = {
   amendment: Amendment, schedule: Schedule, events: Events, forms: Forms, codelists: Codelists, rules: Rules, review: Review, tests: Tests,
   compare: Compare, protocol: ProtocolPage, record: AiRecord, audit: Audit, versions: Versions, deployment: Deployment, rollout: Rollout,
-  changes: Changes, transition: Transition, billing: Billing,
+  changes: Changes, transition: Transition, candidates: Candidates,
 }
 
 const ROLES = [
@@ -35,6 +35,11 @@ const ROLES = [
   { role: 'site', label: 'Site', sub: 'Coordinator' },
 ] as const
 type Role = (typeof ROLES)[number]['role']
+
+// The click-through platform, for anyone who wants to drive each step by hand. Opens at the signed-in role's own page.
+const MANUAL = 'https://audit-amendment-demo.onrender.com/'
+const manualUrl = (u: { role: Role; site_id?: string }) =>
+  MANUAL + '#' + (u.role === 'sponsor' ? 'sponsor/protocol/approve' : u.role === 'cro' ? 'cro/rollout' : `site/changes/${u.site_id ?? ''}`)
 const initials = (name: string) => name.split(' ').map(x => x[0]).join('').slice(0, 2)
 
 const CARDS: { role: Role; tag: string; h: string; p: string }[] = [
@@ -60,7 +65,7 @@ function Landing() {
     e.preventDefault(); setBusy(true); setErr(null)
     try { await login(uid.trim(), pw) } catch (x: any) { setErr(x.message) } finally { setBusy(false) }
   }
-  const modeNote = info?.mode === 'fixture' ? 'Fixture mode: hand-written test data.' : info && !info.has_key ? 'No GEMINI_API_KEY on the server: model steps will fail.' : null
+  const modeNote = info?.mode === 'fixture' ? 'Fixture mode: hand-written test data.' : info && !info.has_key ? 'No API key on the server: AI steps will fail.' : null
 
   if (role) return (
     <div className="land">
@@ -131,6 +136,7 @@ function TopBar() {
       {snap.fixture && <span className="tag bad" title="Hand-written test data. Nothing here is model output.">Fixture</span>}
       {snap.replaying && <span className="tag" title="Model responses are played back from a recorded live session.">Replay · {snap.replaying}</span>}
       {voice === 'error' && <span className="tag bad" title={verr ?? ''}>Voice unavailable</span>}
+      <a className="manual" href={manualUrl(u)} target="_blank" rel="noopener noreferrer" title="Open the full platform in a new tab and work through this step by hand, without the agent.">Manual platform <span aria-hidden>↗</span></a>
       <div className="seg" role="tablist" aria-label="View">
         <button role="tab" aria-selected={!canvas} className={canvas ? '' : 'on'} onClick={() => set({ canvas: false })}>Agent</button>
         <button role="tab" aria-selected={canvas} className={canvas ? 'on' : ''} onClick={() => set({ canvas: true })}>Workspace</button>
@@ -199,8 +205,6 @@ function Presence() {
         <GatePanel />
         {b.task && !question && snap.flow.allowed.length > 0 && d.state === 'waiting' && !['gate_option', 'gate_approve'].includes(snap.flow.state) &&
           <button className="v-do" onClick={() => decide('approve')}>{b.task}</button>}
-        {!b.task && !question && d.state === 'waiting' && snap.billing?.open && snap.billing.todo.length > 0 &&
-          <button className="v-do" onClick={() => set({ canvas: true, page: 'billing' })}>Check {snap.billing.todo.length} invoice line{snap.billing.todo.length !== 1 && 's'}</button>}
         <SayBox />
         <NextSteps />
         {canDrop && <div className="hint2">Try “the new protocol came in, update the build”</div>}

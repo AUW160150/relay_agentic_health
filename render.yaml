@@ -1,0 +1,12 @@
+# Render blueprint: one Docker web service that serves the API, the websocket and the built UI.
+services:
+  - type: web
+    name: relay-agentic-health
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/accounts
+    envVars:
+      - key: RELAY_MODE
+        value: demo            # cached read / plan / audit, no model calls
+      - key: GEMINI_API_KEY    # optional: only the voice uses it in demo mode. Enter it in the dashboard.
+        sync: false

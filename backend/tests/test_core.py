@@ -286,45 +286,37 @@ def test_transition_plan_is_deterministic_and_scoped():
     assert sum(seed.transition_plan(s, v1, v2)["affected"] for s in sites) > 0
 
 
-# ------------------------------------------------------------------ invoice impact
+# ------------------------------------------------------------------ schedule impact
 def _planned_store(tmp_path):
     import json
     from relay import config
     from relay.orchestrator import Store
     st = Store(tmp_path)
     cache = json.loads(config.DEMO_CACHE.read_text())["amendment"]
-    st.amendment.update(options=cache["options"], builds=cache["builds"])
+    st.amendment.update(options=cache["options"], builds=cache["builds"], changes=cache["changes"])
     return st
 
 
-def test_invoice_impact_follows_the_design(tmp_path):
-    from relay import billing
-    st = _planned_store(tmp_path)
-    v = billing.impact(st, "sponsor")
-    # option A adds visits, option B folds them into existing visits: fewer site payments, no lab samples
-    assert v["by_option"]["A"]["site"] > v["by_option"]["B"]["site"] and v["by_option"]["B"]["lab"] == 0
-    assert round(sum(x["amount"] for x in v["lines"]), 2) == v["total"]
-    assert not v["open"] and billing.impact(Store_blank(tmp_path), "sponsor") is None
-
-
-def Store_blank(tmp_path):
+def test_schedule_impact_follows_the_design(tmp_path):
+    from relay import casebook, schedule_impact
     from relay.orchestrator import Store
-    return Store(tmp_path / "blank")
-
-
-def test_invoice_checks_depend_on_the_party(tmp_path):
-    import pytest
-    from relay import billing
     st = _planned_store(tmp_path)
-    with pytest.raises(ValueError):   # nothing can be checked while the design is only projected
-        billing.check(st, "cro", None, "u", "U", ["CRO-CONFIG"])
-    st.amendment["chosen"] = "A"
-    site = billing.impact(st, "site", "CN-101")
-    assert [x["id"] for x in site["lines"]] == ["SITE-CN-101"] and site["todo"] == ["SITE-CN-101"]
-    with pytest.raises(ValueError):   # a site cannot confirm another site's budget, or the CRO's change order
-        billing.check(st, "site", "CN-101", "u", "U", ["SITE-CN-102", "CRO-CONFIG"])
-    assert billing.check(st, "site", "CN-101", "u", "Site U", ["SITE-CN-101"]) == ["SITE-CN-101"]
-    line = next(x for x in billing.impact(st, "sponsor")["lines"] if x["id"] == "SITE-CN-101")
-    assert [(c["role"], bool(c["done"])) for c in line["checks"]] == [("site", True), ("cro", False), ("sponsor", False)]
-    assert "SITE-CN-101" not in billing.impact(st, "site", "CN-101")["todo"]
-    assert st.ledger.entries[-1]["action"] == "invoice_line_checked" and st.ledger.verify()["ok"]
+    v = schedule_impact.view(st)
+    a, b = v["options"]["A"], v["options"]["B"]
+    # option A adds the PK visits as events, option B folds them into existing visits
+    assert a["counts"]["visits_added"] == 7 and b["counts"]["visits_added"] == 0
+    assert a["counts"]["events_after"] == a["counts"]["events_before"] + 7 == len(a["events"])
+    # the candidate schedule is exactly what applying the diff gives
+    built = casebook.apply_diff(st.v1, st.amendment["builds"]["A"]["ops"])
+    assert a["schedule"] == built["schedule"] and [e["id"] for e in a["events"]] == [e["id"] for e in built["events"]]
+    # every new visit and every new form collection points at a protocol change with a page
+    known = {c["id"] for c in st.amendment["changes"]}
+    assert set(a["event_source"]) >= set(a["new_events"])
+    assert all(s["change_id"] in known and s["page"] for s in a["event_source"].values())
+    assert len(a["cell_source"]) == a["counts"]["cells_added"] and all(s["page"] for s in a["cell_source"].values())
+    # the drivers are the protocol changes that move the schedule in at least one candidate
+    assert v["drivers"] and all(any(d["by_option"][o]["schedule"] for o in v["options"]) for d in v["drivers"])
+    assert "CH-17" in {d["id"] for d in v["drivers"]}
+    said = schedule_impact.spoken(v, ["A", "B"])
+    assert "option a adds 7 visits" in said.lower() and "page" in said
+    assert schedule_impact.view(Store(tmp_path / "blank")) is None

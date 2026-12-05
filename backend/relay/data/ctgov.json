@@ -1,0 +1,258 @@
+{
+ "fetched": "17 Nov 2026",
+ "study": {
+  "nct": "NCT03235752",
+  "num": "CTJ301UC201",
+  "brief": "Safety and Efficacy of TJ301 IV in Participants With Active Ulcerative Colitis",
+  "title": "A Phase II, Randomized, Double-blind, Placebo-controlled Study to Evaluate the Safety and Efficacy of TJ301 (FE 999301) Administered Intravenously in Patients With Active Ulcerative Colitis",
+  "sponsor": "I-Mab Biopharma HongKong Limited",
+  "status": "Completed",
+  "start": "2018-02-06",
+  "end": "2020-12-21",
+  "posted": "2017-08-01",
+  "updated": "2021-01-05",
+  "phase": "Phase 2",
+  "enroll": 91,
+  "alloc": "Randomized",
+  "mask": "Randomized, Double-blind, Placebo-controlled",
+  "cond": "Active Ulcerative Colitis",
+  "arms": [
+   {
+    "label": "TJ301 300mg",
+    "type": "Experimental"
+   },
+   {
+    "label": "TJ301 600mg",
+    "type": "Experimental"
+   },
+   {
+    "label": "Placebo",
+    "type": "Placebo Comparator"
+   }
+  ],
+  "primary": "Clinical and endoscopy response (Week 12)",
+  "secondary": [
+   "Clinical and endoscopy remission at Week 12 (Week 12.)",
+   "Clinical remission at Weeks 4, 6, 8, 10, and 12 (Weeks 4, 6, 8, 10, and 12)"
+  ],
+  "age": "18 Years to 70 Years",
+  "official": "Minhu Chen, First Affiliated Hospital, Sun Yat-Sen University",
+  "pmid": "36881032"
+ },
+ "sites": [
+  {
+   "id": "CN-101",
+   "name": "Peking University First Hospital",
+   "city": "Beijing",
+   "ctry": "China"
+  },
+  {
+   "id": "CN-102",
+   "name": "Beijing Friendship Hospital Affiliated to the Capital University of Medical Sciences",
+   "city": "Beijing",
+   "ctry": "China"
+  },
+  {
+   "id": "CN-103",
+   "name": "The Seventh Medical Center of PLA Army General Hospital",
+   "city": "Beijing",
+   "ctry": "China"
+  },
+  {
+   "id": "CN-104",
+   "name": "West China Hospital of Sichuan University",
+   "city": "Chengdu",
+   "ctry": "China"
+  },
+  {
+   "id": "CN-105",
+   "name": "The Sixth Affiliated Hospital of Sun Yat-sen University",
+   "city": "Guangzhou",
+   "ctry": "China"
+  },
+  {
+   "id": "CN-106",
+   "name": "Guangdong Provincial People's Hospital",
+   "city": "Guangzhou",
+   "ctry": "China"
+  },
+  {
+   "id": "CN-107",
+   "name": "Nanfang Hospital of SMU",
+   "city": "Guangzhou",
+   "ctry": "China"
+  },
+  {
+   "id": "CN-108",
+   "name": "The First Affiliated Hospital, Sun Yat-sen University",
+   "city": "Guangzhou",
+   "ctry": "China"
+  },
+  {
+   "id": "CN-109",
+   "name": "Hainan General Hospital",
+   "city": "Haikou",
+   "ctry": "China"
+  },
+  {
+   "id": "CN-110",
+   "name": "Sir Run Run Shaw Hospital Zhejiang University, School of Medicine",
+   "city": "Hangzhou",
+   "ctry": "China"
+  },
+  {
+   "id": "CN-111",
+   "name": "The First Affiliated Hospital of Harbin Medical University",
+   "city": "Harbin",
+   "ctry": "China"
+  },
+  {
+   "id": "CN-112",
+   "name": "The first Bethune hospital of Jilin university",
+   "city": "Changchun",
+   "ctry": "China"
+  },
+  {
+   "id": "CN-113",
+   "name": "The first affiliated hospital of Nanchang Univesity",
+   "city": "Nanchang",
+   "ctry": "China"
+  },
+  {
+   "id": "CN-114",
+   "name": "Jiangsu Province Hospital",
+   "city": "Nanjing",
+   "ctry": "China"
+  },
+  {
+   "id": "CN-115",
+   "name": "The Affiliated Hospital of Nanjing University Medical School",
+   "city": "Nanjing",
+   "ctry": "China"
+  },
+  {
+   "id": "CN-116",
+   "name": "Zhongda Hospital Southeast University",
+   "city": "Nanjing",
+   "ctry": "China"
+  },
+  {
+   "id": "CN-117",
+   "name": "Renji Hospital, Shanghai Jiaotong University School of Medicine",
+   "city": "Shanghai",
+   "ctry": "China"
+  },
+  {
+   "id": "CN-118",
+   "name": "Ruijin Hospital, Shanghai Jiaotong University School of Medicine",
+   "city": "Shanghai",
+   "ctry": "China"
+  },
+  {
+   "id": "CN-119",
+   "name": "Xin Hua Hospital affiliated to Shanghai Jiaotong University School of Medicine",
+   "city": "Shanghai",
+   "ctry": "China"
+  },
+  {
+   "id": "CN-120",
+   "name": "Shengjing hospital of China medical university",
+   "city": "Shenyang",
+   "ctry": "China"
+  },
+  {
+   "id": "CN-121",
+   "name": "Second Hospital of Shanxi Medical University",
+   "city": "Taiyuan",
+   "ctry": "China"
+  },
+  {
+   "id": "CN-122",
+   "name": "Tianjin Medical University General Hospital",
+   "city": "Tianjin",
+   "ctry": "China"
+  },
+  {
+   "id": "KR-201",
+   "name": "Yeungnam University Medical Center",
+   "city": "Daegu",
+   "ctry": "South Korea"
+  },
+  {
+   "id": "KR-202",
+   "name": "CHA Bundang Medical Center, CHA University",
+   "city": "Seoul",
+   "ctry": "South Korea"
+  },
+  {
+   "id": "TW-301",
+   "name": "National Taiwan University Hospital",
+   "city": "Kaohsiung City",
+   "ctry": "Taiwan"
+  },
+  {
+   "id": "TW-302",
+   "name": "Chang Gung Memorial Hospital",
+   "city": "Taipei",
+   "ctry": "Taiwan"
+  },
+  {
+   "id": "TW-303",
+   "name": "Chang Gung Memorial Hospital",
+   "city": "Taoyuan",
+   "ctry": "Taiwan"
+  }
+ ],
+ "others": [
+  {
+   "nct": "NCT04700449",
+   "num": "CBP-307CN002",
+   "brief": "A Study Assessing the Efficacy and Safety of CBP-307 in Subjects With Moderate to Severe Ulcerative Colitis (UC)",
+   "sponsor": "Connect Biopharm LLC",
+   "status": "Completed",
+   "enroll": 145,
+   "sites": 66,
+   "countries": 4
+  },
+  {
+   "nct": "NCT04996797",
+   "num": "PR200-102",
+   "brief": "A Phase 2 Safety and Efficacy Study of Tulisokibart (MK-7240/PRA023) in Subjects With Moderately to Severely Active Ulcerative Colitis (MK-7240-005)",
+   "sponsor": "Prometheus Biosciences, Inc., a subsidiary of Merck & Co., Inc. (Rahway, New Jersey USA)",
+   "status": "Completed",
+   "enroll": 178,
+   "sites": 88,
+   "countries": 12
+  },
+  {
+   "nct": "NCT03861143",
+   "num": "BT-11-201",
+   "brief": "Efficacy and Safety of Oral BT-11 in Ulcerative Colitis",
+   "sponsor": "NImmune Biopharma",
+   "status": "Completed",
+   "enroll": 198,
+   "sites": 16,
+   "countries": 5
+  },
+  {
+   "nct": "NCT02647866",
+   "num": "4083-002",
+   "brief": "Study of a Monoclonal Antibody KHK4083 in Moderate Ulcerative Colitis",
+   "sponsor": "Kyowa Kirin, Inc.",
+   "status": "Completed",
+   "enroll": 66,
+   "sites": 23,
+   "countries": 7
+  },
+  {
+   "nct": "NCT03675477",
+   "num": "RSJ10101",
+   "brief": "A Phase II Study in Patients With Moderate to Severe Active Ulcerative Colitis.",
+   "sponsor": "Reistone Biopharma Company Limited",
+   "status": "Completed",
+   "enroll": 164,
+   "sites": 67,
+   "countries": 5
+  }
+ ]
+}

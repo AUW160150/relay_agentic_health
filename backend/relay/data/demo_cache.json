@@ -1,0 +1,4841 @@
+{
+ "session": "live5",
+ "steps": [
+  {
+   "state": "diff",
+   "title": "Added three secondary endpoints per FDA guidance: modified Mayo score change at Week 12, PGA score change at Weeks 4 to 12, and FDA-defined remission at Week 12.",
+   "kind": "ai",
+   "actor": "protocol-diff",
+   "action": "protocol_change",
+   "page": 7,
+   "quote": "Change from Baseline to Week 12 in modified Mayo score (=full Mayo score excluding Physician\u2019s Global Assessment (PGA) subscore). Change from Baseline to Weeks 4, 6, 8, 10, and 12 in PGA score. FDA-defined remission at Week 12, defined as Stool frequency subscore=0, Rectal bleeding subscore=0, and Endoscopy subscore =0 or 1.",
+   "record": "CH-3",
+   "after": {
+    "type": "endpoint",
+    "affects_edc": true
+   },
+   "check": {
+    "label": "Quote found on the cited page",
+    "ok": true,
+    "by": "rule-engine"
+   },
+   "model": "gemini-4-neon",
+   "prompt_hash": "a3077acd25d2deae747dcd26d6c1092be3ec4d02ac099d20bb656c70277fa1a6"
+  },
+  {
+   "state": "diff",
+   "title": "Changed randomisation stratification factors from elevated CRP levels and stable conventional treatment to prior corticosteroids treatment and PK substudy consent.",
+   "kind": "ai",
+   "actor": "protocol-diff",
+   "action": "protocol_change",
+   "page": 26,
+   "quote": "Randomisation will be stratified by prior corticosteroids treatment (yes/no) and consent to participate in PK substudy (yes/no).",
+   "record": "CH-4",
+   "after": {
+    "type": "procedure",
+    "affects_edc": true
+   },
+   "check": {
+    "label": "Quote found on the cited page",
+    "ok": true,
+    "by": "rule-engine"
+   },
+   "model": "gemini-4-neon",
+   "prompt_hash": "a3077acd25d2deae747dcd26d6c1092be3ec4d02ac099d20bb656c70277fa1a6"
+  },
+  {
+   "state": "diff",
+   "title": "Changed the post-dose PK blood sampling timepoint from 1.5 hours to 2 hours (end of infusion).",
+   "kind": "ai",
+   "actor": "protocol-diff",
+   "action": "protocol_change",
+   "page": 27,
+   "quote": "At 1st dose: pre-dose and 0.5, 1, 2 (end of infusion), 6, 48, 144 (Day 6), and 240 (Day 10) h after the start of the 1st administration;",
+   "record": "CH-5",
+   "after": {
+    "type": "schedule",
+    "affects_edc": true
+   },
+   "check": {
+    "label": "Quote found on the cited page",
+    "ok": true,
+    "by": "rule-engine"
+   },
+   "model": "gemini-4-neon",
+   "prompt_hash": "a3077acd25d2deae747dcd26d6c1092be3ec4d02ac099d20bb656c70277fa1a6"
+  },
+  {
+   "state": "diff",
+   "title": "Shortened the allowable window for screening endoscopy from Day -60 to Day -6 to Day -35 to Day -6 prior to randomisation.",
+   "kind": "ai",
+   "actor": "protocol-diff",
+   "action": "protocol_change",
+   "page": 34,
+   "quote": "4. During Day -35 to Day-6 prior to Randomisation, an endoscopy subscore \u22652.",
+   "record": "CH-8",
+   "after": {
+    "type": "eligibility",
+    "affects_edc": true
+   },
+   "check": {
+    "label": "Quote found on the cited page",
+    "ok": true,
+    "by": "rule-engine"
+   },
+   "model": "gemini-4-neon",
+   "prompt_hash": "a3077acd25d2deae747dcd26d6c1092be3ec4d02ac099d20bb656c70277fa1a6"
+  },
+  {
+   "state": "diff",
+   "title": "Expanded Exclusion Criterion 17 to exclude patients with latent TB infection based on QuantiFERON-TB Gold or T-spot plus chest X-ray results.",
+   "kind": "ai",
+   "actor": "protocol-diff",
+   "action": "protocol_change",
+   "page": 35,
+   "quote": "17. Presence or history of active tuberculosis (TB) or latent TB infection, defined as 1) a positive QuantiFERON-TB Gold test at Screening, or 2) a positive T-spot test within 4 weeks of Randomisation and evidence of current or previous pulmonary tuberculosis by chest X-ray within 12 weeks of Randomisation.",
+   "record": "CH-12",
+   "after": {
+    "type": "eligibility",
+    "affects_edc": true
+   },
+   "check": {
+    "label": "Quote found on the cited page",
+    "ok": true,
+    "by": "rule-engine"
+   },
+   "model": "gemini-4-neon",
+   "prompt_hash": "a3077acd25d2deae747dcd26d6c1092be3ec4d02ac099d20bb656c70277fa1a6"
+  },
+  {
+   "state": "diff",
+   "title": "Added blood sampling for anti-TJ301 antibodies (ADA) at Visit 3 (Day 14).",
+   "kind": "ai",
+   "actor": "protocol-diff",
+   "action": "protocol_change",
+   "page": 50,
+   "quote": "Blood sampling for anti-TJ301 antibodies (Visits 3, 4, 6, and 8)",
+   "record": "CH-16",
+   "after": {
+    "type": "schedule",
+    "affects_edc": true
+   },
+   "check": {
+    "label": "Quote found on the cited page",
+    "ok": true,
+    "by": "rule-engine"
+   },
+   "model": "gemini-4-neon",
+   "prompt_hash": "a3077acd25d2deae747dcd26d6c1092be3ec4d02ac099d20bb656c70277fa1a6"
+  },
+  {
+   "state": "diff",
+   "title": "Protocol schedule includes dedicated PK subgroup visits (V2.1, V2.2, V2.3, V7.1, V7.2, V7.3, and V8.1) not present in the current EDC build.",
+   "kind": "ai",
+   "actor": "protocol-diff",
+   "action": "protocol_change",
+   "page": 51,
+   "quote": "At Visits 2.1, 2.2, 2.3, 7.1, 7.2, 7,3, and 8.1, no other data will be collected.",
+   "record": "CH-17",
+   "after": {
+    "type": "schedule",
+    "affects_edc": true
+   },
+   "check": {
+    "label": "Quote found on the cited page",
+    "ok": true,
+    "by": "rule-engine"
+   },
+   "model": "gemini-4-neon",
+   "prompt_hash": "a3077acd25d2deae747dcd26d6c1092be3ec4d02ac099d20bb656c70277fa1a6"
+  },
+  {
+   "state": "diff",
+   "title": "Removed physical examination (body weight) at Visits 3, 5, and 7.",
+   "kind": "ai",
+   "actor": "protocol-diff",
+   "action": "protocol_change",
+   "page": 55,
+   "quote": "Body weight only will be measured at Visits 1.1, 4, 6 and 8.",
+   "record": "CH-19",
+   "after": {
+    "type": "schedule",
+    "affects_edc": true
+   },
+   "check": {
+    "label": "Quote found on the cited page",
+    "ok": true,
+    "by": "rule-engine"
+   },
+   "model": "gemini-4-neon",
+   "prompt_hash": "a3077acd25d2deae747dcd26d6c1092be3ec4d02ac099d20bb656c70277fa1a6"
+  },
+  {
+   "state": "diff",
+   "title": "Added a new section defining Adverse Events of Special Interest (AESI) for TJ301 and IL-6 inhibitors.",
+   "kind": "ai",
+   "actor": "protocol-diff",
+   "action": "protocol_change",
+   "page": 61,
+   "quote": "Adverse events of special interest include adverse events observed in earlier clinical development of TJ301 and those resulting from blocking IL-6 signaling shown by other drugs or investigational products.",
+   "record": "CH-20",
+   "after": {
+    "type": "safety",
+    "affects_edc": true
+   },
+   "check": {
+    "label": "Quote found on the cited page",
+    "ok": true,
+    "by": "rule-engine"
+   },
+   "model": "gemini-4-neon",
+   "prompt_hash": "a3077acd25d2deae747dcd26d6c1092be3ec4d02ac099d20bb656c70277fa1a6"
+  },
+  {
+   "state": "diff",
+   "title": "Added a TB test at the Safety Follow-up Visit (Visit 9).",
+   "kind": "ai",
+   "actor": "protocol-diff",
+   "action": "protocol_change",
+   "page": 95,
+   "quote": "Add TB test at safety follow-up visit.",
+   "record": "CH-25",
+   "after": {
+    "type": "schedule",
+    "affects_edc": true
+   },
+   "check": {
+    "label": "Quote found on the cited page",
+    "ok": true,
+    "by": "rule-engine"
+   },
+   "model": "gemini-4-neon",
+   "prompt_hash": "a3077acd25d2deae747dcd26d6c1092be3ec4d02ac099d20bb656c70277fa1a6"
+  },
+  {
+   "state": "diff",
+   "title": "Added diary dispensing and diary review to the Baseline Visit (Visit 2) procedures.",
+   "kind": "ai",
+   "actor": "protocol-diff",
+   "action": "protocol_change",
+   "page": 95,
+   "quote": "Add diary dispensing and diary review",
+   "record": "CH-26",
+   "after": {
+    "type": "schedule",
+    "affects_edc": true
+   },
+   "check": {
+    "label": "Quote found on the cited page",
+    "ok": true,
+    "by": "rule-engine"
+   },
+   "model": "gemini-4-neon",
+   "prompt_hash": "a3077acd25d2deae747dcd26d6c1092be3ec4d02ac099d20bb656c70277fa1a6"
+  },
+  {
+   "state": "plan",
+   "title": "Proposed 3 design options",
+   "kind": "ai",
+   "actor": "planner",
+   "action": "options",
+   "after": [
+    {
+     "id": "A",
+     "name": "Dynamic PK Sub-visits and Granular Forms",
+     "recommended": true
+    },
+    {
+     "id": "B",
+     "name": "Consolidated PK Visits and Embedded Items",
+     "recommended": false
+    },
+    {
+     "id": "C",
+     "name": "Static PK Sub-visits with Form-level Gating",
+     "recommended": false
+    }
+   ],
+   "model": "gemini-4-argon",
+   "prompt_hash": "57c1e35a34efc6e24cc730bba3cc4243f393f5cbcb7367102455fb60d1affbc5"
+  },
+  {
+   "state": "plan",
+   "title": "Option A: 23 operations, 4 test subjects",
+   "kind": "ai",
+   "actor": "planner",
+   "action": "casebook_diff",
+   "record": "OPT-A",
+   "after": [
+    "OP-01 add_event V2.1",
+    "OP-02 add_event V2.2",
+    "OP-03 add_event V2.3",
+    "OP-04 add_event V7.1",
+    "OP-05 add_event V7.2",
+    "OP-06 add_event V7.3",
+    "OP-07 add_event V8.1",
+    "OP-08 add_codelist_entries PKTPT",
+    "OP-09 assign_form PK",
+    "OP-10 add_item MAYO",
+    "OP-11 add_item PMAYO",
+    "OP-12 add_item ENDO",
+    "OP-13 add_item AE",
+    "OP-14 add_form ADA",
+    "OP-15 add_item ADA",
+    "OP-16 assign_form ADA",
+    "OP-17 add_form DIARY",
+    "OP-18 add_item DIARY",
+    "OP-19 assign_form DIARY",
+    "OP-20 add_rule DYN_PK_SUB",
+    "OP-21 add_rule CMP_ENDO_01",
+    "OP-22 modify_rule CMP_PK_01",
+    "OP-23 update_review_plan SDV100"
+   ],
+   "check": {
+    "label": "Diff applies to v1; 4/4 subjects pass in the engine",
+    "ok": true,
+    "by": "rule-engine"
+   },
+   "model": "gemini-4-argon",
+   "prompt_hash": "f714b2bb200856800fcb11dd964463b1a9678af1c54a3db3b6b074c9834e6c33"
+  },
+  {
+   "state": "plan",
+   "title": "Option B: 10 operations, 4 test subjects",
+   "kind": "ai",
+   "actor": "planner",
+   "action": "casebook_diff",
+   "record": "OPT-B",
+   "after": [
+    "OP-01 add_codelist_entries PKTPT",
+    "OP-02 add_item ENDO",
+    "OP-03 add_item PMAYO",
+    "OP-04 add_item PMAYO",
+    "OP-05 add_item PMAYO",
+    "OP-06 add_item MAYO",
+    "OP-07 add_item AE",
+    "OP-08 add_item PK",
+    "OP-09 add_rule CMP_ENDO_01",
+    "OP-10 add_rule CMP_PK_SUB_01"
+   ],
+   "check": {
+    "label": "Diff applies to v1; 4/4 subjects pass in the engine",
+    "ok": true,
+    "by": "rule-engine"
+   },
+   "model": "gemini-4-argon",
+   "prompt_hash": "969577ca3235aabd2cc64057ff30bffee627381cf5eb0ac8abe6dd1196734035"
+  },
+  {
+   "state": "plan",
+   "title": "Option C: 24 operations, 4 test subjects",
+   "kind": "ai",
+   "actor": "planner",
+   "action": "casebook_diff",
+   "record": "OPT-C",
+   "after": [
+    "OP-01 add_event V2.1",
+    "OP-02 add_event V2.2",
+    "OP-03 add_event V2.3",
+    "OP-04 add_event V7.1",
+    "OP-05 add_event V7.2",
+    "OP-06 add_event V7.3",
+    "OP-07 add_event V8.1",
+    "OP-08 add_codelist_entries PKTPT",
+    "OP-09 assign_form PK",
+    "OP-10 add_form ADA",
+    "OP-11 add_item ADA",
+    "OP-12 assign_form ADA",
+    "OP-13 add_form VS",
+    "OP-14 add_item VS",
+    "OP-15 assign_form VS",
+    "OP-16 add_form DIARY",
+    "OP-17 add_item DIARY",
+    "OP-18 assign_form DIARY",
+    "OP-19 add_item AE",
+    "OP-20 add_rule CMP_ENDO_01",
+    "OP-21 add_rule CMP_PK_SUB_01",
+    "OP-22 add_rule CMP_PK_48H_V21",
+    "OP-23 modify_rule CMP_PK_01",
+    "OP-24 update_review_plan SDV100"
+   ],
+   "check": {
+    "label": "Diff applies to v1; 4/4 subjects pass in the engine",
+    "ok": true,
+    "by": "rule-engine"
+   },
+   "model": "gemini-4-argon",
+   "prompt_hash": "9eb3f7dd91bfa80e144318c8b614e245326b6a77dfd0df37ef263d06ab65b351"
+  },
+  {
+   "state": "audit",
+   "title": "Option A audited: 15 findings, 7 need a person",
+   "kind": "ai",
+   "actor": "auditor",
+   "action": "audit",
+   "record": "OPT-A",
+   "after": [
+    {
+     "id": "F-1",
+     "kind": "mismatch",
+     "op_id": "OP-07",
+     "severity": "high",
+     "p_needs_human": 0.9837590289526458
+    },
+    {
+     "id": "F-2",
+     "kind": "mismatch",
+     "op_id": "OP-08",
+     "severity": "high",
+     "p_needs_human": 0.9836637982320159
+    },
+    {
+     "id": "F-3",
+     "kind": "mismatch",
+     "op_id": "OP-02",
+     "severity": "medium",
+     "p_needs_human": 0.984057512802064
+    },
+    {
+     "id": "F-4",
+     "kind": "mismatch",
+     "op_id": "OP-03",
+     "severity": "medium",
+     "p_needs_human": 0.99
+    },
+    {
+     "id": "F-5",
+     "kind": "mismatch",
+     "op_id": "OP-06",
+     "severity": "medium",
+     "p_needs_human": 0.9762309838474267
+    },
+    {
+     "id": "F-6",
+     "kind": "uncertain",
+     "op_id": "OP-05",
+     "severity": "medium",
+     "p_needs_human": 0.9544647757040557
+    },
+    {
+     "id": "F-7",
+     "kind": "untraceable",
+     "op_id": "OP-01",
+     "severity": "low",
+     "p_needs_human": 0.890874280298214
+    },
+    {
+     "id": "F-8",
+     "kind": "untraceable",
+     "op_id": "OP-16",
+     "severity": "low",
+     "p_needs_human": null
+    },
+    {
+     "id": "F-9",
+     "kind": "mismatch",
+     "op_id": "OP-19",
+     "severity": "high",
+     "p_needs_human": null
+    },
+    {
+     "id": "F-10",
+     "kind": "missing",
+     "op_id": null,
+     "severity": "high",
+     "p_needs_human": null
+    },
+    {
+     "id": "F-11",
+     "kind": "uncertain",
+     "op_id": "OP-21",
+     "severity": "medium",
+     "p_needs_human": null
+    },
+    {
+     "id": "F-12",
+     "kind": "untraceable",
+     "op_id": "OP-20",
+     "severity": "medium",
+     "p_needs_human": null
+    },
+    {
+     "id": "F-13",
+     "kind": "untraceable",
+     "op_id": "OP-22",
+     "severity": "low",
+     "p_needs_human": null
+    },
+    {
+     "id": "F-14",
+     "kind": "untraceable",
+     "op_id": "OP-23",
+     "severity": "low",
+     "p_needs_human": null
+    },
+    {
+     "id": "F-15",
+     "kind": "missing",
+     "op_id": null,
+     "severity": "medium",
+     "p_needs_human": null
+    }
+   ],
+   "check": {
+    "label": "Findings scored for human review",
+    "ok": true,
+    "by": "gemini-decision-1"
+   },
+   "detail": "OP-07 configures Visit 8.1 at Day 91 with a window of \u00b11 day and label 'Visit 8.1 (PK 504h)'. According to Table 1 (p. 44) and Section 6.2.5 (p. 51), Visit 8.1 is on Day 90 (480 h after the 6th administration on Day 70) with an allowed window of \u00b12 days.; OP-08 adds '504 h' to the PKTPT codelist instead of '480 h', contradicting the 6th-dose PK sampling schedule on pages 27 and 51 (480 h / Day 90 ",
+   "model": "gemini-4-carbon",
+   "prompt_hash": "59dce0d797894fb5bcd7be1b282c8bebd05f00585213d3fe11e3736aceecab1b"
+  },
+  {
+   "state": "audit",
+   "title": "Option B audited: 7 findings, 6 need a person",
+   "kind": "ai",
+   "actor": "auditor",
+   "action": "audit",
+   "record": "OPT-B",
+   "after": [
+    {
+     "id": "F-1",
+     "kind": "missing",
+     "op_id": null,
+     "severity": "high",
+     "p_needs_human": 0.45617077232788805
+    },
+    {
+     "id": "F-2",
+     "kind": "mismatch",
+     "op_id": "OP-10",
+     "severity": "high",
+     "p_needs_human": 0.8545059687795346
+    },
+    {
+     "id": "F-3",
+     "kind": "mismatch",
+     "op_id": "OP-08",
+     "severity": "high",
+     "p_needs_human": 0.9715034561256435
+    },
+    {
+     "id": "F-4",
+     "kind": "missing",
+     "op_id": null,
+     "severity": "high",
+     "p_needs_human": 0.9661274493746809
+    },
+    {
+     "id": "F-5",
+     "kind": "missing",
+     "op_id": null,
+     "severity": "medium",
+     "p_needs_human": 0.955063702263043
+    },
+    {
+     "id": "F-6",
+     "kind": "uncertain",
+     "op_id": "OP-09",
+     "severity": "medium",
+     "p_needs_human": 0.9674119309336965
+    },
+    {
+     "id": "F-7",
+     "kind": "untraceable",
+     "op_id": "OP-09",
+     "severity": "medium",
+     "p_needs_human": 0.8866030754683203
+    }
+   ],
+   "check": {
+    "label": "Findings scored for human review",
+    "ok": true,
+    "by": "gemini-decision-1"
+   },
+   "detail": "OP-10 restricts only the 48 h, 144 h, and 240 h PK samples on parent visits V2, V7, and V8 to PK substudy participants, whereas Section 6.2.5 and Footnote e of Table 1 (page 45) state that all PK blood sampling is for the Mainland China PK subgroup only. Additionally, logging multi-day PK visits onto parent visits V2, V7, and V8 contradicts Table 1, where V2.1\u2013V2.3, V7.1\u2013V7.3, and V8.1 are distinc",
+   "model": "gemini-4-carbon",
+   "prompt_hash": "8e1d597d95910a92d32885b8c116cd6d29c6a8d6a53c05d3d144f48537bc30a2"
+  },
+  {
+   "state": "audit",
+   "title": "Option C audited: 12 findings, 12 need a person",
+   "kind": "ai",
+   "actor": "auditor",
+   "action": "audit",
+   "record": "OPT-C",
+   "after": [
+    {
+     "id": "F-1",
+     "kind": "untraceable",
+     "op_id": "OP-01",
+     "severity": "low",
+     "p_needs_human": 0.9642151747400626
+    },
+    {
+     "id": "F-2",
+     "kind": "mismatch",
+     "op_id": "OP-05",
+     "severity": "medium",
+     "p_needs_human": 0.9712597228546781
+    },
+    {
+     "id": "F-3",
+     "kind": "mismatch",
+     "op_id": "OP-07",
+     "severity": "high",
+     "p_needs_human": 0.9576534979210541
+    },
+    {
+     "id": "F-4",
+     "kind": "mismatch",
+     "op_id": "OP-08",
+     "severity": "high",
+     "p_needs_human": 0.9519225807788808
+    },
+    {
+     "id": "F-5",
+     "kind": "mismatch",
+     "op_id": "OP-15",
+     "severity": "high",
+     "p_needs_human": 0.9385539459289535
+    },
+    {
+     "id": "F-6",
+     "kind": "missing",
+     "op_id": "OP-18",
+     "severity": "high",
+     "p_needs_human": 0.8844758682832733
+    },
+    {
+     "id": "F-7",
+     "kind": "uncertain",
+     "op_id": "OP-20",
+     "severity": "medium",
+     "p_needs_human": 0.7050169077807421
+    },
+    {
+     "id": "F-8",
+     "kind": "mismatch",
+     "op_id": "OP-21",
+     "severity": "medium",
+     "p_needs_human": 0.7912500365286321
+    },
+    {
+     "id": "F-9",
+     "kind": "mismatch",
+     "op_id": "OP-22",
+     "severity": "high",
+     "p_needs_human": 0.9767234133697371
+    },
+    {
+     "id": "F-10",
+     "kind": "untraceable",
+     "op_id": "OP-24",
+     "severity": "low",
+     "p_needs_human": 0.9724902101131848
+    },
+    {
+     "id": "F-11",
+     "kind": "missing",
+     "op_id": null,
+     "severity": "high",
+     "p_needs_human": 0.8268387601050834
+    },
+    {
+     "id": "F-12",
+     "kind": "missing",
+     "op_id": null,
+     "severity": "medium",
+     "p_needs_human": 0.9547984569264336
+    }
+   ],
+   "check": {
+    "label": "Findings scored for human review",
+    "ok": true,
+    "by": "gemini-decision-1"
+   },
+   "detail": "OP-01 through OP-07 cite page 51 and quote a sentence that only lists the PK visit numbers, whereas the visit days, group assignments, and visit windows set in these operations are only found in Table 1 on page 44.; OP-05 sets a visit window of +/- 1 day for Visit 7.2 (Day 76), which is blank in Table 1 on page 44 (though page 51 allows a +/- 24 hour PK sampling window at 144 h post-dose).; OP-07 ",
+   "model": "gemini-4-carbon",
+   "prompt_hash": "c527faa4f27f783acd79dde9232cac621479f7996810490e85a4b2ee237df131"
+  }
+ ],
+ "amendment": {
+  "changes": [
+   {
+    "id": "CH-1",
+    "section": "Cover Page / Synopsis / 6.1",
+    "page": 1,
+    "quote": "Multicenter, international, across Mainland China, Taiwan, Republic of Korea and Australia",
+    "type": "admin",
+    "summary": "Replaced Germany with Australia as a participating study country.",
+    "affects_edc": false,
+    "edc_note": "",
+    "citation": {
+     "ok": true,
+     "page": 1,
+     "cited_page": 1,
+     "score": 1.0,
+     "moved": false
+    }
+   },
+   {
+    "id": "CH-2",
+    "section": "Version of Protocol or Protocol Amendment",
+    "page": 5,
+    "quote": "VERSION OF PROTOCOL OR PROTOCOL AMENDMENT",
+    "type": "admin",
+    "summary": "Added a protocol version and amendment history table.",
+    "affects_edc": false,
+    "edc_note": "",
+    "citation": {
+     "ok": true,
+     "page": 5,
+     "cited_page": 5,
+     "score": 1.0,
+     "moved": false
+    }
+   },
+   {
+    "id": "CH-3",
+    "section": "Synopsis / 2.2 Endpoints",
+    "page": 7,
+    "quote": "Change from Baseline to Week 12 in modified Mayo score (=full Mayo score excluding Physician\u2019s Global Assessment (PGA) subscore). Change from Baseline to Weeks 4, 6, 8, 10, and 12 in PGA score. FDA-defined remission at Week 12, defined as Stool frequency subscore=0, Rectal bleeding subscore=0, and Endoscopy subscore =0 or 1.",
+    "type": "endpoint",
+    "summary": "Added three secondary endpoints per FDA guidance: modified Mayo score change at Week 12, PGA score change at Weeks 4 to 12, and FDA-defined remission at Week 12.",
+    "affects_edc": true,
+    "edc_note": "Update the MAYO and PMAYO forms to capture individual subscores (stool frequency, rectal bleeding, PGA, and endoscopy) rather than total scores alone.",
+    "citation": {
+     "ok": true,
+     "page": 7,
+     "cited_page": 7,
+     "score": 1.0,
+     "moved": false
+    }
+   },
+   {
+    "id": "CH-4",
+    "section": "3.1.2 Overall Design / 4.2.2 Randomisation / 9.6.2 Primary Endpoint",
+    "page": 26,
+    "quote": "Randomisation will be stratified by prior corticosteroids treatment (yes/no) and consent to participate in PK substudy (yes/no).",
+    "type": "procedure",
+    "summary": "Changed randomisation stratification factors from elevated CRP levels and stable conventional treatment to prior corticosteroids treatment and PK substudy consent.",
+    "affects_edc": true,
+    "edc_note": "Update the RAND form stratification fields to capture prior corticosteroids treatment and PK substudy consent.",
+    "citation": {
+     "ok": true,
+     "page": 26,
+     "cited_page": 26,
+     "score": 1.0,
+     "moved": false
+    }
+   },
+   {
+    "id": "CH-5",
+    "section": "3.1.2 Overall Design / 6.1 / 6.2.5 PK Visits",
+    "page": 27,
+    "quote": "At 1st dose: pre-dose and 0.5, 1, 2 (end of infusion), 6, 48, 144 (Day 6), and 240 (Day 10) h after the start of the 1st administration;",
+    "type": "schedule",
+    "summary": "Changed the post-dose PK blood sampling timepoint from 1.5 hours to 2 hours (end of infusion).",
+    "affects_edc": true,
+    "edc_note": "Update the PKTPT codelist on the PK form to replace 1.5 h with 2 h (EOI).",
+    "citation": {
+     "ok": true,
+     "page": 27,
+     "cited_page": 27,
+     "score": 1.0,
+     "moved": false
+    }
+   },
+   {
+    "id": "CH-6",
+    "section": "3.3 Safety Review Committee",
+    "page": 29,
+    "quote": "The SRC is an expert advisory group commissioned and charged with the responsibility of evaluating, primarily, cumulative safety data at regular intervals.",
+    "type": "admin",
+    "summary": "Renamed the Data Safety Monitoring Committee (DSMC) to Safety Review Committee (SRC) and narrowed its stated remit to evaluating cumulative safety data.",
+    "affects_edc": false,
+    "edc_note": "",
+    "citation": {
+     "ok": true,
+     "page": 29,
+     "cited_page": 29,
+     "score": 1.0,
+     "moved": false
+    }
+   },
+   {
+    "id": "CH-7",
+    "section": "3.4.7 Follow-up Procedures",
+    "page": 33,
+    "quote": "For patients completing the trial, a Safety Follow-up Visit will be scheduled on Day 105 (Week 15). For patients not completing the trial, a Safety Follow-up Visit will be scheduled 35 days (5.8 - 6.6 half-lives of TJ301) after the last dose of IMP.",
+    "type": "admin",
+    "summary": "Reordered sentences describing the Safety Follow-up Visit schedule for completing versus non-completing patients.",
+    "affects_edc": false,
+    "edc_note": "",
+    "citation": {
+     "ok": true,
+     "page": 33,
+     "cited_page": 33,
+     "score": 1.0,
+     "moved": false
+    }
+   },
+   {
+    "id": "CH-8",
+    "section": "4.1.1 Inclusion Criteria / 6.1 Table 1",
+    "page": 34,
+    "quote": "4. During Day -35 to Day-6 prior to Randomisation, an endoscopy subscore \u22652.",
+    "type": "eligibility",
+    "summary": "Shortened the allowable window for screening endoscopy from Day -60 to Day -6 to Day -35 to Day -6 prior to randomisation.",
+    "affects_edc": true,
+    "edc_note": "Add or update edit checks on the ENDO form to validate that the screening endoscopy date falls within Day -35 to Day -6 prior to Visit 2.",
+    "citation": {
+     "ok": true,
+     "page": 34,
+     "cited_page": 34,
+     "score": 1.0,
+     "moved": false
+    }
+   },
+   {
+    "id": "CH-9",
+    "section": "4.1.1 Inclusion Criteria",
+    "page": 34,
+    "quote": "and/or with medications containing 5-aminosalicylates (5-ASA) at no less than 2 g 5-ASA per day for at least 3 months and stable for at least 4 weeks prior to Randomization",
+    "type": "eligibility",
+    "summary": "Lowered the minimum required stable 5-ASA dose from 3 g per day to 2 g per day.",
+    "affects_edc": false,
+    "edc_note": "",
+    "citation": {
+     "ok": true,
+     "page": 34,
+     "cited_page": 34,
+     "score": 1.0,
+     "moved": false
+    }
+   },
+   {
+    "id": "CH-10",
+    "section": "4.1.1 Inclusion Criteria",
+    "page": 34,
+    "quote": "8. The subject should be able to read and write to understand and fill out Patient Diary.",
+    "type": "eligibility",
+    "summary": "Added Inclusion Criterion 8 requiring subjects to be able to read and write to complete the Patient Diary.",
+    "affects_edc": false,
+    "edc_note": "",
+    "citation": {
+     "ok": true,
+     "page": 34,
+     "cited_page": 34,
+     "score": 1.0,
+     "moved": false
+    }
+   },
+   {
+    "id": "CH-11",
+    "section": "4.1.2 Exclusion Criteria",
+    "page": 34,
+    "quote": "5. Current diagnosis of inflammatory bowel disease unclassified, Crohn's disease, ischemic colitis, fulminant colitis and/or toxic megacolon, patients with ulcerative colitis limited to the rectum (ulcerative proctitis), infective enteritis, amebic bowel disease and intestinal schistosomiasis.",
+    "type": "eligibility",
+    "summary": "Replaced the term 'indeterminate colitis' with 'inflammatory bowel disease unclassified' in Exclusion Criterion 5.",
+    "affects_edc": false,
+    "edc_note": "",
+    "citation": {
+     "ok": true,
+     "page": 34,
+     "cited_page": 34,
+     "score": 1.0,
+     "moved": false
+    }
+   },
+   {
+    "id": "CH-12",
+    "section": "4.1.2 Exclusion Criteria",
+    "page": 35,
+    "quote": "17. Presence or history of active tuberculosis (TB) or latent TB infection, defined as 1) a positive QuantiFERON-TB Gold test at Screening, or 2) a positive T-spot test within 4 weeks of Randomisation and evidence of current or previous pulmonary tuberculosis by chest X-ray within 12 weeks of Randomisation.",
+    "type": "eligibility",
+    "summary": "Expanded Exclusion Criterion 17 to exclude patients with latent TB infection based on QuantiFERON-TB Gold or T-spot plus chest X-ray results.",
+    "affects_edc": true,
+    "edc_note": "Update the TB form to capture test type (QuantiFERON-TB Gold or T-spot) and chest X-ray results and dates to verify latent TB exclusion.",
+    "citation": {
+     "ok": true,
+     "page": 35,
+     "cited_page": 35,
+     "score": 1.0,
+     "moved": false
+    }
+   },
+   {
+    "id": "CH-13",
+    "section": "5.1 Treatments Administered",
+    "page": 39,
+    "quote": "Manufacturer: Octoplus Development B.V. (now as Dr. Reddy\u2019s Research &Development B.V.) , Netherlands",
+    "type": "admin",
+    "summary": "Corrected the IMP manufacturer name from OctoPlus N.V. to Octoplus Development B.V.",
+    "affects_edc": false,
+    "edc_note": "",
+    "citation": {
+     "ok": true,
+     "page": 39,
+     "cited_page": 39,
+     "score": 1.0,
+     "moved": false
+    }
+   },
+   {
+    "id": "CH-14",
+    "section": "5.1 Treatments Administered / 5.4 / 6.1",
+    "page": 39,
+    "quote": "The infusion time is 2 hours.",
+    "type": "procedure",
+    "summary": "Removed the \u00b13 min tolerance from the 2-hour IMP infusion duration.",
+    "affects_edc": false,
+    "edc_note": "",
+    "citation": {
+     "ok": true,
+     "page": 39,
+     "cited_page": 39,
+     "score": 1.0,
+     "moved": false
+    }
+   },
+   {
+    "id": "CH-15",
+    "section": "5.5.2 Unblinding of Individual Patient Treatment",
+    "page": 41,
+    "quote": "It should be recorded in the subject\u2019s source documents that the code is broken, why, when and by whom.",
+    "type": "admin",
+    "summary": "Specified that Sponsor unblinding must be recorded in the subject's source documents.",
+    "affects_edc": false,
+    "edc_note": "",
+    "citation": {
+     "ok": true,
+     "page": 41,
+     "cited_page": 41,
+     "score": 1.0,
+     "moved": false
+    }
+   },
+   {
+    "id": "CH-16",
+    "section": "6.1 Table 1 / 6.2.4 12-week Treatment Period",
+    "page": 50,
+    "quote": "Blood sampling for anti-TJ301 antibodies (Visits 3, 4, 6, and 8)",
+    "type": "schedule",
+    "summary": "Added blood sampling for anti-TJ301 antibodies (ADA) at Visit 3 (Day 14).",
+    "affects_edc": true,
+    "edc_note": "Add anti-TJ301 antibody sampling collection to Visit 3 in the EDC schedule.",
+    "citation": {
+     "ok": true,
+     "page": 50,
+     "cited_page": 50,
+     "score": 1.0,
+     "moved": false
+    }
+   },
+   {
+    "id": "CH-17",
+    "section": "6.1 Table 1 / 6.2.5 PK Visits",
+    "page": 51,
+    "quote": "At Visits 2.1, 2.2, 2.3, 7.1, 7.2, 7,3, and 8.1, no other data will be collected.",
+    "type": "schedule",
+    "summary": "Protocol schedule includes dedicated PK subgroup visits (V2.1, V2.2, V2.3, V7.1, V7.2, V7.3, and V8.1) not present in the current EDC build.",
+    "affects_edc": true,
+    "edc_note": "Add events V2.1, V2.2, V2.3, V7.1, V7.2, V7.3, and V8.1 with their visit windows, assign the PK form, and add 48 h, 144 h, 240 h, and 480 h to the PKTPT codelist.",
+    "citation": {
+     "ok": true,
+     "page": 51,
+     "cited_page": 51,
+     "score": 1.0,
+     "moved": false
+    }
+   },
+   {
+    "id": "CH-18",
+    "section": "7.1.1 Clinical and Endoscopic Disease Activity (Mayo Score)",
+    "page": 53,
+    "quote": "Note that the criteria of endoscopic appearance assessment in this study are DIFFERENT from the original criteria in (13). The Endoscopy subscore is modified so that a value of 1 does not include friability. Personnel responsible for endoscopic evaluation should NOT refer to the original criteria.",
+    "type": "procedure",
+    "summary": "Added a warning that the modified endoscopic subscore criteria exclude friability from a score of 1 and differ from the original Mayo criteria.",
+    "affects_edc": false,
+    "edc_note": "",
+    "citation": {
+     "ok": true,
+     "page": 53,
+     "cited_page": 53,
+     "score": 1.0,
+     "moved": false
+    }
+   },
+   {
+    "id": "CH-19",
+    "section": "6.1 Table 1 / 7.1.2 Physical Examinations",
+    "page": 55,
+    "quote": "Body weight only will be measured at Visits 1.1, 4, 6 and 8.",
+    "type": "schedule",
+    "summary": "Removed physical examination (body weight) at Visits 3, 5, and 7.",
+    "affects_edc": true,
+    "edc_note": "Remove physical examination collection from Visits 3, 5, and 7 in the EDC schedule.",
+    "citation": {
+     "ok": true,
+     "page": 55,
+     "cited_page": 55,
+     "score": 1.0,
+     "moved": false
+    }
+   },
+   {
+    "id": "CH-20",
+    "section": "8.3 Adverse Events of Special Interest",
+    "page": 61,
+    "quote": "Adverse events of special interest include adverse events observed in earlier clinical development of TJ301 and those resulting from blocking IL-6 signaling shown by other drugs or investigational products.",
+    "type": "safety",
+    "summary": "Added a new section defining Adverse Events of Special Interest (AESI) for TJ301 and IL-6 inhibitors.",
+    "affects_edc": true,
+    "edc_note": "Add an AESI indicator field to the AE form to flag adverse events of special interest.",
+    "citation": {
+     "ok": true,
+     "page": 61,
+     "cited_page": 61,
+     "score": 1.0,
+     "moved": false
+    }
+   },
+   {
+    "id": "CH-21",
+    "section": "8.5.2 Collection, Recording and Reporting of Serious Adverse Events",
+    "page": 64,
+    "quote": "Zhijia Han",
+    "type": "admin",
+    "summary": "Updated CRO safety reporting contact from Haiyan Liu to Zhijia Han.",
+    "affects_edc": false,
+    "edc_note": "",
+    "citation": {
+     "ok": true,
+     "page": 64,
+     "cited_page": 64,
+     "score": 1.0,
+     "moved": false
+    }
+   },
+   {
+    "id": "CH-22",
+    "section": "Appendix 2 \u2013 Laboratory Parameters",
+    "page": 87,
+    "quote": "TB (QuantiFERON-TB Gold; or T-spot test plus chest X-ray)",
+    "type": "procedure",
+    "summary": "Added detailed assay specifications for HIV, HBV, HCV, TB, EBV, and CMV screening tests.",
+    "affects_edc": false,
+    "edc_note": "",
+    "citation": {
+     "ok": true,
+     "page": 87,
+     "cited_page": 87,
+     "score": 1.0,
+     "moved": false
+    }
+   },
+   {
+    "id": "CH-23",
+    "section": "Appendix 3 \u2013 Patient Diary",
+    "page": 89,
+    "quote": "Instructions for recording the number of stools and their worst rectal bleeding over a 24-hour period:",
+    "type": "procedure",
+    "summary": "Added patient instructions defining stool and rectal bleeding categories for filling out the Patient Diary.",
+    "affects_edc": false,
+    "edc_note": "",
+    "citation": {
+     "ok": true,
+     "page": 89,
+     "cited_page": 89,
+     "score": 1.0,
+     "moved": false
+    }
+   },
+   {
+    "id": "CH-24",
+    "section": "Throughout the protocol",
+    "page": 92,
+    "quote": "\u2018corticosteroids\u2019 is more appropriate than \u2018glucocorticosteroids\u2019.",
+    "type": "admin",
+    "summary": "Replaced the term 'glucocorticosteroids' with 'corticosteroids' throughout the protocol.",
+    "affects_edc": false,
+    "edc_note": "",
+    "citation": {
+     "ok": true,
+     "page": 92,
+     "cited_page": 92,
+     "score": 1.0,
+     "moved": false
+    }
+   },
+   {
+    "id": "CH-25",
+    "section": "6.1 Table 1 / 6.3 Safety Follow-up Visit",
+    "page": 95,
+    "quote": "Add TB test at safety follow-up visit.",
+    "type": "schedule",
+    "summary": "Added a TB test at the Safety Follow-up Visit (Visit 9).",
+    "affects_edc": true,
+    "edc_note": "Ensure the TB form is scheduled at Visit 9 (Safety Follow-up).",
+    "citation": {
+     "ok": true,
+     "page": 95,
+     "cited_page": 95,
+     "score": 1.0,
+     "moved": false
+    }
+   },
+   {
+    "id": "CH-26",
+    "section": "6.2.3 Baseline Visit (Visit 2)",
+    "page": 95,
+    "quote": "Add diary dispensing and diary review",
+    "type": "schedule",
+    "summary": "Added diary dispensing and diary review to the Baseline Visit (Visit 2) procedures.",
+    "affects_edc": true,
+    "edc_note": "Add diary dispensing and diary review collection to Visit 2 in the EDC schedule.",
+    "citation": {
+     "ok": true,
+     "page": 95,
+     "cited_page": 95,
+     "score": 1.0,
+     "moved": false
+    }
+   }
+  ],
+  "summary": "Protocol version 1.1 updates study countries, endpoints, randomization stratification, eligibility criteria, safety monitoring, and the visit schedule including PK visits. These changes affect study sites, investigators, patients, and the data management team maintaining the EDC build.",
+  "protocol": {
+   "protocol_id": "CTJ301UC201",
+   "version": "1.1",
+   "previous_version": "1.0"
+  },
+  "options": [
+   {
+    "id": "A",
+    "name": "Dynamic PK Sub-visits and Granular Forms",
+    "summary": "Build the 7 PK subgroup visits as dynamic events triggered by PK substudy consent, decompose Mayo forms into individual subscores, and add dedicated forms for ADA, Diary, Weight, and Chest X-ray.",
+    "pros": [
+     "Mirrors the protocol schedule of assessments 1-to-1 with explicit visits V2.1\u2013V2.3, V7.1\u2013V7.3, and V8.1.",
+     "Dynamic event rules hide the 7 PK visits for non-PK subjects, keeping the subject matrix clean for sites.",
+     "Capturing individual Mayo subscores (stool frequency, rectal bleeding, endoscopy, PGA) enables exact derivation and validation of modified Mayo, PGA change, and FDA-defined remission."
+    ],
+    "cons": [
+     "Higher build and testing effort due to 7 new events, dynamic trigger rules, and multiple new forms.",
+     "Updates required across existing edit checks and SDV review plans to cover the new PK sub-visits."
+    ],
+    "tradeoff": "This option gives sites a visit schedule that matches the protocol table and keeps non-PK casebooks clean through dynamic rules. It costs extra build and validation time to set up seven new events and their triggers.",
+    "recommended": true
+   },
+   {
+    "id": "B",
+    "name": "Consolidated PK Visits and Embedded Items",
+    "summary": "Keep the existing 11-event schedule by logging 48h, 144h, and 240h PK samples on parent visits V2, V7, and V8, while embedding new assessment items into existing forms wherever possible.",
+    "pros": [
+     "No changes to the event schedule, avoiding dynamic visit rules and event-level migration issues.",
+     "Fewer new forms by embedding TB modality/chest X-ray into TB, endoscopy subscore into ENDO, and AESI into AE."
+    ],
+    "cons": [
+     "Deviates from the protocol visit numbering (V2.1\u2013V8.1), which can confuse sites and monitors tracking visit-specific windows.",
+     "Requires multi-timepoint data entry on single PK forms at V2, V7, and V8 across different calendar days."
+    ],
+    "tradeoff": "This option avoids adding seven new events to the schedule by rolling all post-dose PK timepoints into their parent visits. It costs clarity for site staff who expect separate folders for the dedicated PK follow-up days.",
+    "recommended": false
+   },
+   {
+    "id": "C",
+    "name": "Static PK Sub-visits with Form-level Gating",
+    "summary": "Add V2.1\u2013V8.1 as standard non-dynamic events for all subjects using form-level gating items, and add standalone forms for each new protocol assessment.",
+    "pros": [
+     "Avoids complex dynamic event rules while still providing explicit visit folders matching the protocol schedule.",
+     "Standalone forms for AESI, ADA, Diary, and Weight isolate new protocol requirements from existing verified forms."
+    ],
+    "cons": [
+     "Clutters the casebook matrix for non-PK subjects with 7 unused visit folders.",
+     "Creating separate forms for AESI and modified Mayo duplicates context that naturally belongs on the AE and MAYO/PMAYO forms."
+    ],
+    "tradeoff": "This option provides dedicated folders for every PK visit without relying on dynamic event rules. It clutters the casebook with seven empty visits for every patient who does not join the PK substudy.",
+    "recommended": false
+   }
+  ],
+  "builds": {
+   "A": {
+    "option_id": "A",
+    "ops": [
+     {
+      "op_id": "OP-01",
+      "kind": "add_event",
+      "target_id": "V2.1",
+      "label": "Visit 2.1 (PK 48h)",
+      "group": "TRT",
+      "day": 2,
+      "window_before": null,
+      "window_after": null,
+      "dynamic": true,
+      "repeating": false,
+      "form_id": "",
+      "event_ids": [],
+      "entries": [],
+      "source_change_ids": [
+       "CH-5",
+       "CH-17"
+      ],
+      "source_page": 51,
+      "source_quote": "At Visits 2.1, 2.2, 2.3, 7.1, 7.2, 7,3, and 8.1, no other data will be collected.",
+      "basis": "copied",
+      "rationale": "Add dynamic PK subgroup visit V2.1 at 48h (Day 2) post first dose.",
+      "uncertainty": "",
+      "citation": {
+       "ok": true,
+       "page": 51,
+       "cited_page": 51,
+       "score": 1.0,
+       "moved": false
+      }
+     },
+     {
+      "op_id": "OP-02",
+      "kind": "add_event",
+      "target_id": "V2.2",
+      "label": "Visit 2.2 (PK 144h)",
+      "group": "TRT",
+      "day": 6,
+      "window_before": null,
+      "window_after": null,
+      "dynamic": true,
+      "repeating": false,
+      "form_id": "",
+      "event_ids": [],
+      "entries": [],
+      "source_change_ids": [
+       "CH-5",
+       "CH-17"
+      ],
+      "source_page": 51,
+      "source_quote": "At Visits 2.1, 2.2, 2.3, 7.1, 7.2, 7,3, and 8.1, no other data will be collected.",
+      "basis": "copied",
+      "rationale": "Add dynamic PK subgroup visit V2.2 at 144h (Day 6) post first dose.",
+      "uncertainty": "",
+      "citation": {
+       "ok": true,
+       "page": 51,
+       "cited_page": 51,
+       "score": 1.0,
+       "moved": false
+      }
+     },
+     {
+      "op_id": "OP-03",
+      "kind": "add_event",
+      "target_id": "V2.3",
+      "label": "Visit 2.3 (PK 240h)",
+      "group": "TRT",
+      "day": 10,
+      "window_before": null,
+      "window_after": null,
+      "dynamic": true,
+      "repeating": false,
+      "form_id": "",
+      "event_ids": [],
+      "entries": [],
+      "source_change_ids": [
+       "CH-5",
+       "CH-17"
+      ],
+      "source_page": 51,
+      "source_quote": "At Visits 2.1, 2.2, 2.3, 7.1, 7.2, 7,3, and 8.1, no other data will be collected.",
+      "basis": "copied",
+      "rationale": "Add dynamic PK subgroup visit V2.3 at 240h (Day 10) post first dose.",
+      "uncertainty": "",
+      "citation": {
+       "ok": true,
+       "page": 51,
+       "cited_page": 51,
+       "score": 1.0,
+       "moved": false
+      }
+     },
+     {
+      "op_id": "OP-04",
+      "kind": "add_event",
+      "target_id": "V7.1",
+      "label": "Visit 7.1 (PK 48h)",
+      "group": "TRT",
+      "day": 72,
+      "window_before": null,
+      "window_after": null,
+      "dynamic": true,
+      "repeating": false,
+      "form_id": "",
+      "event_ids": [],
+      "entries": [],
+      "source_change_ids": [
+       "CH-17"
+      ],
+      "source_page": 51,
+      "source_quote": "At Visits 2.1, 2.2, 2.3, 7.1, 7.2, 7,3, and 8.1, no other data will be collected.",
+      "basis": "interpreted",
+      "rationale": "Add dynamic PK subgroup visit V7.1 at 48h (Day 72) post last dose (V7 Day 70).",
+      "uncertainty": "Exact day offset for V7.1 (Day 72) is interpreted from the 48h post-dose schedule mirroring V2.1.",
+      "citation": {
+       "ok": true,
+       "page": 51,
+       "cited_page": 51,
+       "score": 1.0,
+       "moved": false
+      }
+     },
+     {
+      "op_id": "OP-05",
+      "kind": "add_event",
+      "target_id": "V7.2",
+      "label": "Visit 7.2 (PK 144h)",
+      "group": "TRT",
+      "day": 76,
+      "window_before": null,
+      "window_after": null,
+      "dynamic": true,
+      "repeating": false,
+      "form_id": "",
+      "event_ids": [],
+      "entries": [],
+      "source_change_ids": [
+       "CH-17"
+      ],
+      "source_page": 51,
+      "source_quote": "At Visits 2.1, 2.2, 2.3, 7.1, 7.2, 7,3, and 8.1, no other data will be collected.",
+      "basis": "interpreted",
+      "rationale": "Add dynamic PK subgroup visit V7.2 at 144h (Day 76) post last dose (V7 Day 70).",
+      "uncertainty": "Exact day offset for V7.2 (Day 76) is interpreted from the 144h post-dose schedule mirroring V2.2.",
+      "citation": {
+       "ok": true,
+       "page": 51,
+       "cited_page": 51,
+       "score": 1.0,
+       "moved": false
+      }
+     },
+     {
+      "op_id": "OP-06",
+      "kind": "add_event",
+      "target_id": "V7.3",
+      "label": "Visit 7.3 (PK 240h)",
+      "group": "TRT",
+      "day": 80,
+      "window_before": null,
+      "window_after": null,
+      "dynamic": true,
+      "repeating": false,
+      "form_id": "",
+      "event_ids": [],
+      "entries": [],
+      "source_change_ids": [
+       "CH-17"
+      ],
+      "source_page": 51,
+      "source_quote": "At Visits 2.1, 2.2, 2.3, 7.1, 7.2, 7,3, and 8.1, no other data will be collected.",
+      "basis": "interpreted",
+      "rationale": "Add dynamic PK subgroup visit V7.3 at 240h (Day 80) post last dose (V7 Day 70).",
+      "uncertainty": "Exact day offset for V7.3 (Day 80) is interpreted from the 240h post-dose schedule mirroring V2.3.",
+      "citation": {
+       "ok": true,
+       "page": 51,
+       "cited_page": 51,
+       "score": 1.0,
+       "moved": false
+      }
+     },
+     {
+      "op_id": "OP-07",
+      "kind": "add_event",
+      "target_id": "V8.1",
+      "label": "Visit 8.1 (PK 504h)",
+      "group": "FU",
+      "day": 91,
+      "window_before": 1,
+      "window_after": 1,
+      "dynamic": true,
+      "repeating": false,
+      "form_id": "",
+      "event_ids": [],
+      "entries": [],
+      "source_change_ids": [
+       "CH-17"
+      ],
+      "source_page": 51,
+      "source_quote": "At Visits 2.1, 2.2, 2.3, 7.1, 7.2, 7,3, and 8.1, no other data will be collected.",
+      "basis": "interpreted",
+      "rationale": "Add dynamic PK subgroup visit V8.1 at Day 91 (+/- 1 day) between V8 (Day 84) and V9 (Day 105).",
+      "uncertainty": "Target day 91 and +/- 1 day window for V8.1 are interpreted from standard 504h post-V7 PK schedule.",
+      "citation": {
+       "ok": true,
+       "page": 51,
+       "cited_page": 51,
+       "score": 1.0,
+       "moved": false
+      }
+     },
+     {
+      "op_id": "OP-08",
+      "kind": "add_codelist_entries",
+      "target_id": "PKTPT",
+      "label": "",
+      "group": "",
+      "day": null,
+      "window_before": null,
+      "window_after": null,
+      "dynamic": false,
+      "repeating": false,
+      "form_id": "",
+      "event_ids": [],
+      "entries": [
+       "48 h",
+       "144 h",
+       "240 h",
+       "504 h"
+      ],
+      "source_change_ids": [
+       "CH-5",
+       "CH-17"
+      ],
+      "source_page": 27,
+      "source_quote": "At 1st dose: pre-dose and 0.5, 1, 2 (end of infusion), 6, 48, 144 (Day 6), and 240 (Day 10) h after the start of the 1st administration;",
+      "basis": "copied",
+      "rationale": "Add PK timepoints for the subgroup visits (48 h, 144 h, 240 h, and 504 h at V8.1). 2 h (EOI) is already in PKTPT.",
+      "uncertainty": "504 h timepoint for V8.1 is interpreted from Day 91 (21 days / 504h after V7).",
+      "citation": {
+       "ok": true,
+       "page": 27,
+       "cited_page": 27,
+       "score": 1.0,
+       "moved": false
+      }
+     },
+     {
+      "op_id": "OP-09",
+      "kind": "assign_form",
+      "target_id": "PK",
+      "label": "",
+      "group": "",
+      "day": null,
+      "window_before": null,
+      "window_after": null,
+      "dynamic": false,
+      "repeating": false,
+      "form_id": "",
+      "event_ids": [
+       "V2.1",
+       "V2.2",
+       "V2.3",
+       "V7.1",
+       "V7.2",
+       "V7.3",
+       "V8.1"
+      ],
+      "entries": [],
+      "source_change_ids": [
+       "CH-17"
+      ],
+      "source_page": 51,
+      "source_quote": "At Visits 2.1, 2.2, 2.3, 7.1, 7.2, 7,3, and 8.1, no other data will be collected.",
+      "basis": "copied",
+      "rationale": "Assign existing PK form to the 7 dedicated PK subgroup visits.",
+      "uncertainty": "",
+      "citation": {
+       "ok": true,
+       "page": 51,
+       "cited_page": 51,
+       "score": 1.0,
+       "moved": false
+      }
+     },
+     {
+      "op_id": "OP-10",
+      "kind": "add_item",
+      "target_id": "MAYO",
+      "label": "",
+      "group": "",
+      "day": null,
+      "window_before": null,
+      "window_after": null,
+      "dynamic": false,
+      "repeating": false,
+      "form_id": "",
+      "event_ids": [],
+      "entries": [],
+      "source_change_ids": [
+       "CH-3"
+      ],
+      "source_page": 7,
+      "source_quote": "Change from Baseline to Week 12 in modified Mayo score (=full Mayo score excluding Physician\u2019s Global Assessment (PGA) subscore). Change from Baseline to Weeks 4, 6, 8, 10, and 12 in PGA score. FDA-defined remission at Week 12, defined as Stool frequency subscore=0, Rectal bleeding subscore=0, and Endoscopy subscore =0 or 1.",
+      "basis": "interpreted",
+      "rationale": "Add modified Mayo score item to MAYO form (collected at Baseline V2 and Week 12 V8) to support the new secondary endpoint.",
+      "uncertainty": "",
+      "item": {
+       "id": "MMOD",
+       "label": "Modified Mayo Score (excl. PGA)",
+       "type": "number"
+      },
+      "citation": {
+       "ok": true,
+       "page": 7,
+       "cited_page": 7,
+       "score": 1.0,
+       "moved": false
+      }
+     },
+     {
+      "op_id": "OP-11",
+      "kind": "add_item",
+      "target_id": "PMAYO",
+      "label": "",
+      "group": "",
+      "day": null,
+      "window_before": null,
+      "window_after": null,
+      "dynamic": false,
+      "repeating": false,
+      "form_id": "",
+      "event_ids": [],
+      "entries": [],
+      "source_change_ids": [
+       "CH-3"
+      ],
+      "source_page": 7,
+      "source_quote": "Change from Baseline to Week 12 in modified Mayo score (=full Mayo score excluding Physician\u2019s Global Assessment (PGA) subscore). Change from Baseline to Weeks 4, 6, 8, 10, and 12 in PGA score. FDA-defined remission at Week 12, defined as Stool frequency subscore=0, Rectal bleeding subscore=0, and Endoscopy subscore =0 or 1.",
+      "basis": "interpreted",
+      "rationale": "Add PGA subscore item to PMAYO form (collected at V2 through V8) to track PGA score change from Baseline to Weeks 4, 6, 8, 10, and 12.",
+      "uncertainty": "",
+      "item": {
+       "id": "MPGA",
+       "label": "Physician Global Assessment (PGA) Subscore",
+       "type": "number"
+      },
+      "citation": {
+       "ok": true,
+       "page": 7,
+       "cited_page": 7,
+       "score": 1.0,
+       "moved": false
+      }
+     },
+     {
+      "op_id": "OP-12",
+      "kind": "add_item",
+      "target_id": "ENDO",
+      "label": "",
+      "group": "",
+      "day": null,
+      "window_before": null,
+      "window_after": null,
+      "dynamic": false,
+      "repeating": false,
+      "form_id": "",
+      "event_ids": [],
+      "entries": [],
+      "source_change_ids": [
+       "CH-3",
+       "CH-8"
+      ],
+      "source_page": 7,
+      "source_quote": "FDA-defined remission at Week 12, defined as Stool frequency subscore=0, Rectal bleeding subscore=0, and Endoscopy subscore =0 or 1.",
+      "basis": "interpreted",
+      "rationale": "Add Endoscopy subscore item to ENDO form for eligibility at V1 and FDA-defined remission at Week 12 (V8).",
+      "uncertainty": "",
+      "item": {
+       "id": "ENDOSCR",
+       "label": "Endoscopy Subscore",
+       "type": "number"
+      },
+      "citation": {
+       "ok": true,
+       "page": 7,
+       "cited_page": 7,
+       "score": 1.0,
+       "moved": false
+      }
+     },
+     {
+      "op_id": "OP-13",
+      "kind": "add_item",
+      "target_id": "AE",
+      "label": "",
+      "group": "",
+      "day": null,
+      "window_before": null,
+      "window_after": null,
+      "dynamic": false,
+      "repeating": false,
+      "form_id": "",
+      "event_ids": [],
+      "entries": [],
+      "source_change_ids": [
+       "CH-20"
+      ],
+      "source_page": 61,
+      "source_quote": "Adverse events of special interest include adverse events observed in earlier clinical development of TJ301 and those resulting from blocking IL-6 signaling shown by other drugs or investigational products.",
+      "basis": "interpreted",
+      "rationale": "Add AESI flag item to existing AE form to capture whether an adverse event is an AESI.",
+      "uncertainty": "",
+      "item": {
+       "id": "AESI",
+       "label": "Adverse Event of Special Interest",
+       "type": "codelist",
+       "codelist": "YN"
+      },
+      "citation": {
+       "ok": true,
+       "page": 61,
+       "cited_page": 61,
+       "score": 1.0,
+       "moved": false
+      }
+     },
+     {
+      "op_id": "OP-14",
+      "kind": "add_form",
+      "target_id": "ADA",
+      "label": "Anti-TJ301 Antibodies (ADA)",
+      "group": "",
+      "day": null,
+      "window_before": null,
+      "window_after": null,
+      "dynamic": false,
+      "repeating": false,
+      "form_id": "",
+      "event_ids": [],
+      "entries": [],
+      "source_change_ids": [
+       "CH-16"
+      ],
+      "source_page": 50,
+      "source_quote": "Blood sampling for anti-TJ301 antibodies (Visits 3, 4, 6, and 8)",
+      "basis": "interpreted",
+      "rationale": "Create dedicated ADA form for anti-TJ301 antibody blood sampling.",
+      "uncertainty": "",
+      "citation": {
+       "ok": true,
+       "page": 50,
+       "cited_page": 50,
+       "score": 1.0,
+       "moved": false
+      }
+     },
+     {
+      "op_id": "OP-15",
+      "kind": "add_item",
+      "target_id": "ADA",
+      "label": "",
+      "group": "",
+      "day": null,
+      "window_before": null,
+      "window_after": null,
+      "dynamic": false,
+      "repeating": false,
+      "form_id": "",
+      "event_ids": [],
+      "entries": [],
+      "source_change_ids": [
+       "CH-16"
+      ],
+      "source_page": 50,
+      "source_quote": "Blood sampling for anti-TJ301 antibodies (Visits 3, 4, 6, and 8)",
+      "basis": "interpreted",
+      "rationale": "Add collection datetime item to ADA form.",
+      "uncertainty": "",
+      "item": {
+       "id": "ADADTC",
+       "label": "ADA Sample Collection Date/Time",
+       "type": "datetime"
+      },
+      "citation": {
+       "ok": true,
+       "page": 50,
+       "cited_page": 50,
+       "score": 1.0,
+       "moved": false
+      }
+     },
+     {
+      "op_id": "OP-16",
+      "kind": "assign_form",
+      "target_id": "ADA",
+      "label": "",
+      "group": "",
+      "day": null,
+      "window_before": null,
+      "window_after": null,
+      "dynamic": false,
+      "repeating": false,
+      "form_id": "",
+      "event_ids": [
+       "V2",
+       "V3",
+       "V4",
+       "V6",
+       "V8",
+       "V9"
+      ],
+      "entries": [],
+      "source_change_ids": [
+       "CH-16"
+      ],
+      "source_page": 50,
+      "source_quote": "Blood sampling for anti-TJ301 antibodies (Visits 3, 4, 6, and 8)",
+      "basis": "copied",
+      "rationale": "Assign ADA form to V3, V4, V6, V8 as stated in CH-16, plus Baseline V2 and Follow-up V9.",
+      "uncertainty": "Inclusion of V2 and V9 in ADA schedule is inferred from standard immunogenicity schedule alongside Treatment Period visits V3, V4, V6, V8.",
+      "citation": {
+       "ok": true,
+       "page": 50,
+       "cited_page": 50,
+       "score": 1.0,
+       "moved": false
+      }
+     },
+     {
+      "op_id": "OP-17",
+      "kind": "add_form",
+      "target_id": "DIARY",
+      "label": "Subject Diary Dispensing and Review",
+      "group": "",
+      "day": null,
+      "window_before": null,
+      "window_after": null,
+      "dynamic": false,
+      "repeating": false,
+      "form_id": "",
+      "event_ids": [],
+      "entries": [],
+      "source_change_ids": [
+       "CH-26"
+      ],
+      "source_page": 95,
+      "source_quote": "Add diary dispensing and diary review",
+      "basis": "copied",
+      "rationale": "Add dedicated DIARY form to capture diary dispensing and review at Baseline (V2).",
+      "uncertainty": "",
+      "citation": {
+       "ok": true,
+       "page": 95,
+       "cited_page": 95,
+       "score": 1.0,
+       "moved": false
+      }
+     },
+     {
+      "op_id": "OP-18",
+      "kind": "add_item",
+      "target_id": "DIARY",
+      "label": "",
+      "group": "",
+      "day": null,
+      "window_before": null,
+      "window_after": null,
+      "dynamic": false,
+      "repeating": false,
+      "form_id": "",
+      "event_ids": [],
+      "entries": [],
+      "source_change_ids": [
+       "CH-26"
+      ],
+      "source_page": 95,
+      "source_quote": "Add diary dispensing and diary review",
+      "basis": "interpreted",
+      "rationale": "Add Yes/No item to record diary dispensing and review.",
+      "uncertainty": "",
+      "item": {
+       "id": "DIARYPERF",
+       "label": "Diary Dispensed / Reviewed",
+       "type": "codelist",
+       "codelist": "YN"
+      },
+      "citation": {
+       "ok": true,
+       "page": 95,
+       "cited_page": 95,
+       "score": 1.0,
+       "moved": false
+      }
+     },
+     {
+      "op_id": "OP-19",
+      "kind": "assign_form",
+      "target_id": "DIARY",
+      "label": "",
+      "group": "",
+      "day": null,
+      "window_before": null,
+      "window_after": null,
+      "dynamic": false,
+      "repeating": false,
+      "form_id": "",
+      "event_ids": [
+       "V2"
+      ],
+      "entries": [],
+      "source_change_ids": [
+       "CH-26"
+      ],
+      "source_page": 95,
+      "source_quote": "Add diary dispensing and diary review",
+      "basis": "copied",
+      "rationale": "Assign DIARY form to Visit 2 (Baseline).",
+      "uncertainty": "",
+      "citation": {
+       "ok": true,
+       "page": 95,
+       "cited_page": 95,
+       "score": 1.0,
+       "moved": false
+      }
+     },
+     {
+      "op_id": "OP-20",
+      "kind": "add_rule",
+      "target_id": "DYN_PK_SUB",
+      "label": "",
+      "group": "",
+      "day": null,
+      "window_before": null,
+      "window_after": null,
+      "dynamic": false,
+      "repeating": false,
+      "form_id": "",
+      "event_ids": [],
+      "entries": [],
+      "source_change_ids": [
+       "CH-4",
+       "CH-17"
+      ],
+      "source_page": 51,
+      "source_quote": "At Visits 2.1, 2.2, 2.3, 7.1, 7.2, 7,3, and 8.1, no other data will be collected.",
+      "basis": "interpreted",
+      "rationale": "Dynamically schedule the 7 PK subgroup visits when PKSUB is Yes on the RAND form at V2.",
+      "uncertainty": "",
+      "rule": {
+       "type": "dynamic",
+       "description": "Trigger PK subgroup visits when subject consents to PK substudy at Randomisation.",
+       "when": "$V2.RAND.PKSUB = \"Yes\"",
+       "then": {
+        "action": "add_events",
+        "events": [
+         "V2.1",
+         "V2.2",
+         "V2.3",
+         "V7.1",
+         "V7.2",
+         "V7.3",
+         "V8.1"
+        ]
+       }
+      },
+      "citation": {
+       "ok": true,
+       "page": 51,
+       "cited_page": 51,
+       "score": 1.0,
+       "moved": false
+      }
+     },
+     {
+      "op_id": "OP-21",
+      "kind": "add_rule",
+      "target_id": "CMP_ENDO_01",
+      "label": "",
+      "group": "",
+      "day": null,
+      "window_before": null,
+      "window_after": null,
+      "dynamic": false,
+      "repeating": false,
+      "form_id": "",
+      "event_ids": [],
+      "entries": [],
+      "source_change_ids": [
+       "CH-8"
+      ],
+      "source_page": 34,
+      "source_quote": "4. During Day -35 to Day-6 prior to Randomisation, an endoscopy subscore \u22652.",
+      "basis": "copied",
+      "rationale": "Add edit check verifying V1 endoscopy date is 6 to 35 days before V2 date.",
+      "uncertainty": "",
+      "rule": {
+       "type": "edit_check",
+       "description": "Screening endoscopy must be performed between Day -35 and Day -6 prior to Randomisation (V2).",
+       "when": "days_between(ENDO.ENDODTC, $V2.DATE) < 6 or days_between(ENDO.ENDODTC, $V2.DATE) > 35",
+       "then": {
+        "action": "open_query",
+        "message": "Screening endoscopy date is outside the allowable window of Day -35 to Day -6 prior to Randomisation."
+       },
+       "scope": {
+        "form": "ENDO",
+        "events": [
+         "V1"
+        ]
+       }
+      },
+      "citation": {
+       "ok": true,
+       "page": 34,
+       "cited_page": 34,
+       "score": 1.0,
+       "moved": false
+      }
+     },
+     {
+      "op_id": "OP-22",
+      "kind": "modify_rule",
+      "target_id": "CMP_PK_01",
+      "label": "",
+      "group": "",
+      "day": null,
+      "window_before": null,
+      "window_after": null,
+      "dynamic": false,
+      "repeating": false,
+      "form_id": "",
+      "event_ids": [],
+      "entries": [],
+      "source_change_ids": [],
+      "source_page": null,
+      "source_quote": "",
+      "basis": "inferred",
+      "rationale": "Extend existing edit check CMP_PK_01 scope to include the new PK subgroup visits.",
+      "uncertainty": "Inferred from existing build rule CMP_PK_01 which applies to all post-V2 PK collection visits.",
+      "rule": {
+       "type": "edit_check",
+       "description": "PK sample date is before the first dose.",
+       "when": "PK.PKDTC < $V2.EX.EXSTDTC",
+       "then": {
+        "action": "open_query",
+        "message": "PK sample date is before the first dose."
+       },
+       "scope": {
+        "form": "PK",
+        "events": [
+         "V2.1",
+         "V2.2",
+         "V2.3",
+         "V3",
+         "V4",
+         "V5",
+         "V6",
+         "V7",
+         "V7.1",
+         "V7.2",
+         "V7.3",
+         "V8",
+         "V8.1",
+         "V9"
+        ]
+       }
+      },
+      "citation": null
+     },
+     {
+      "op_id": "OP-23",
+      "kind": "update_review_plan",
+      "target_id": "SDV100",
+      "label": "",
+      "group": "",
+      "day": null,
+      "window_before": null,
+      "window_after": null,
+      "dynamic": false,
+      "repeating": false,
+      "form_id": "PK",
+      "event_ids": [
+       "V2",
+       "V2.1",
+       "V2.2",
+       "V2.3",
+       "V3",
+       "V4",
+       "V5",
+       "V6",
+       "V7",
+       "V7.1",
+       "V7.2",
+       "V7.3",
+       "V8",
+       "V8.1",
+       "V9"
+      ],
+      "entries": [],
+      "source_change_ids": [],
+      "source_page": null,
+      "source_quote": "",
+      "basis": "inferred",
+      "rationale": "Update 100% SDV review plan for PK form to include the 7 new PK subgroup visits.",
+      "uncertainty": "Inferred from existing SDV100 review plan which covers PK across all visits where it is collected.",
+      "citation": null
+     }
+    ],
+    "subjects": [
+     {
+      "id": "T-01",
+      "description": "PK substudy participant (PKSUB = Yes) with valid screening endoscopy window (Day -20) and valid V8.1 visit date (Day 91, inside 91 +/- 1 window).",
+      "exercises": [
+       "DYN_PK_SUB",
+       "CMP_ENDO_01",
+       "CMP_PK_01",
+       "WINDOW:V8.1"
+      ],
+      "data": {
+       "V1": {
+        "date": "2025-01-10",
+        "ENDO": {
+         "ENDODTC": "2025-01-10"
+        }
+       },
+       "V2": {
+        "date": "2025-01-30",
+        "RAND": {
+         "PKSUB": "Yes"
+        },
+        "EX": {
+         "EXSTDTC": "2025-01-30T09:00"
+        }
+       },
+       "V2.1": {
+        "date": "2025-02-01",
+        "PK": {
+         "PKDTC": "2025-02-01T09:00"
+        }
+       },
+       "V8.1": {
+        "date": "2025-05-01"
+       }
+      },
+      "expect": {
+       "events_added": [
+        "V2.1",
+        "V2.2",
+        "V2.3",
+        "V7.1",
+        "V7.2",
+        "V7.3",
+        "V8.1"
+       ],
+       "queries": []
+      }
+     },
+     {
+      "id": "T-02",
+      "description": "Non-PK substudy participant (PKSUB = No) with screening endoscopy at boundary Day -35 and Day -6 tested cleanly (using Day -35 here, no query).",
+      "exercises": [
+       "DYN_PK_SUB",
+       "CMP_ENDO_01"
+      ],
+      "data": {
+       "V1": {
+        "date": "2024-12-26",
+        "ENDO": {
+         "ENDODTC": "2024-12-26"
+        }
+       },
+       "V2": {
+        "date": "2025-01-30",
+        "RAND": {
+         "PKSUB": "No"
+        }
+       }
+      },
+      "expect": {
+       "events_added": [],
+       "queries": []
+      }
+     },
+     {
+      "id": "T-03",
+      "description": "Screening endoscopy too early (Day -36, outside Day -35 to Day -6 window) triggers CMP_ENDO_01.",
+      "exercises": [
+       "CMP_ENDO_01"
+      ],
+      "data": {
+       "V1": {
+        "date": "2024-12-25",
+        "ENDO": {
+         "ENDODTC": "2024-12-25"
+        }
+       },
+       "V2": {
+        "date": "2025-01-30",
+        "RAND": {
+         "PKSUB": "No"
+        }
+       }
+      },
+      "expect": {
+       "events_added": [],
+       "queries": [
+        "CMP_ENDO_01"
+       ]
+      }
+     },
+     {
+      "id": "T-04",
+      "description": "PK substudy participant with V8.1 outside day window (Day 93 vs target Day 91 +/- 1) and PK sample date at V2.1 before V2 first dose, triggering WINDOW:V8.1 and CMP_PK_01.",
+      "exercises": [
+       "DYN_PK_SUB",
+       "CMP_PK_01",
+       "WINDOW:V8.1"
+      ],
+      "data": {
+       "V2": {
+        "date": "2025-01-30",
+        "RAND": {
+         "PKSUB": "Yes"
+        },
+        "EX": {
+         "EXSTDTC": "2025-01-30T10:00"
+        }
+       },
+       "V2.1": {
+        "date": "2025-02-01",
+        "PK": {
+         "PKDTC": "2025-01-30T08:00"
+        }
+       },
+       "V8.1": {
+        "date": "2025-05-03"
+       }
+      },
+      "expect": {
+       "events_added": [
+        "V2.1",
+        "V2.2",
+        "V2.3",
+        "V7.1",
+        "V7.2",
+        "V7.3",
+        "V8.1"
+       ],
+       "queries": [
+        "CMP_PK_01",
+        "WINDOW:V8.1"
+       ]
+      }
+     }
+    ],
+    "model": "gemini-4-argon",
+    "prompt_hash": "f714b2bb200856800fcb11dd964463b1a9678af1c54a3db3b6b074c9834e6c33",
+    "fixture": false,
+    "valid": true,
+    "problems": [],
+    "tests_planned": {
+     "total": 4,
+     "passed": 4,
+     "results": [
+      {
+       "subject": "T-01",
+       "description": "PK substudy participant (PKSUB = Yes) with valid screening endoscopy window (Day -20) and valid V8.1 visit date (Day 91, inside 91 +/- 1 window).",
+       "exercises": [
+        "DYN_PK_SUB",
+        "CMP_ENDO_01",
+        "CMP_PK_01",
+        "WINDOW:V8.1"
+       ],
+       "checks": [
+        {
+         "what": "events added",
+         "expected": [
+          "V2.1",
+          "V2.2",
+          "V2.3",
+          "V7.1",
+          "V7.2",
+          "V7.3",
+          "V8.1"
+         ],
+         "actual": [
+          "V2.1",
+          "V2.2",
+          "V2.3",
+          "V7.1",
+          "V7.2",
+          "V7.3",
+          "V8.1"
+         ],
+         "pass": true
+        },
+        {
+         "what": "queries opened",
+         "expected": [],
+         "actual": [],
+         "pass": true
+        }
+       ],
+       "errors": [],
+       "trace": [
+        {
+         "rule": "DYN_PK_SUB",
+         "event": null,
+         "result": true
+        },
+        {
+         "rule": "CMP_PK_01",
+         "event": "V2.1",
+         "result": false
+        },
+        {
+         "rule": "CMP_EX_01",
+         "event": "V2",
+         "result": "not evaluable"
+        },
+        {
+         "rule": "CMP_ENDO_01",
+         "event": "V1",
+         "result": false
+        }
+       ],
+       "pass": true
+      },
+      {
+       "subject": "T-02",
+       "description": "Non-PK substudy participant (PKSUB = No) with screening endoscopy at boundary Day -35 and Day -6 tested cleanly (using Day -35 here, no query).",
+       "exercises": [
+        "DYN_PK_SUB",
+        "CMP_ENDO_01"
+       ],
+       "checks": [
+        {
+         "what": "events added",
+         "expected": [],
+         "actual": [],
+         "pass": true
+        },
+        {
+         "what": "queries opened",
+         "expected": [],
+         "actual": [],
+         "pass": true
+        }
+       ],
+       "errors": [],
+       "trace": [
+        {
+         "rule": "DYN_PK_SUB",
+         "event": null,
+         "result": false
+        },
+        {
+         "rule": "CMP_ENDO_01",
+         "event": "V1",
+         "result": false
+        }
+       ],
+       "pass": true
+      },
+      {
+       "subject": "T-03",
+       "description": "Screening endoscopy too early (Day -36, outside Day -35 to Day -6 window) triggers CMP_ENDO_01.",
+       "exercises": [
+        "CMP_ENDO_01"
+       ],
+       "checks": [
+        {
+         "what": "events added",
+         "expected": [],
+         "actual": [],
+         "pass": true
+        },
+        {
+         "what": "queries opened",
+         "expected": [
+          "CMP_ENDO_01"
+         ],
+         "actual": [
+          "CMP_ENDO_01"
+         ],
+         "pass": true
+        }
+       ],
+       "errors": [],
+       "trace": [
+        {
+         "rule": "DYN_PK_SUB",
+         "event": null,
+         "result": false
+        },
+        {
+         "rule": "CMP_ENDO_01",
+         "event": "V1",
+         "result": true
+        }
+       ],
+       "pass": true
+      },
+      {
+       "subject": "T-04",
+       "description": "PK substudy participant with V8.1 outside day window (Day 93 vs target Day 91 +/- 1) and PK sample date at V2.1 before V2 first dose, triggering WINDOW:V8.1 and CMP_PK_01.",
+       "exercises": [
+        "DYN_PK_SUB",
+        "CMP_PK_01",
+        "WINDOW:V8.1"
+       ],
+       "checks": [
+        {
+         "what": "events added",
+         "expected": [
+          "V2.1",
+          "V2.2",
+          "V2.3",
+          "V7.1",
+          "V7.2",
+          "V7.3",
+          "V8.1"
+         ],
+         "actual": [
+          "V2.1",
+          "V2.2",
+          "V2.3",
+          "V7.1",
+          "V7.2",
+          "V7.3",
+          "V8.1"
+         ],
+         "pass": true
+        },
+        {
+         "what": "queries opened",
+         "expected": [
+          "CMP_PK_01",
+          "WINDOW:V8.1"
+         ],
+         "actual": [
+          "CMP_PK_01",
+          "WINDOW:V8.1"
+         ],
+         "pass": true
+        }
+       ],
+       "errors": [],
+       "trace": [
+        {
+         "rule": "DYN_PK_SUB",
+         "event": null,
+         "result": true
+        },
+        {
+         "rule": "CMP_PK_01",
+         "event": "V2.1",
+         "result": true
+        },
+        {
+         "rule": "CMP_EX_01",
+         "event": "V2",
+         "result": "not evaluable"
+        }
+       ],
+       "pass": true
+      }
+     ],
+     "rules_exercised": [
+      "CMP_ENDO_01",
+      "CMP_PK_01",
+      "DYN_PK_SUB"
+     ],
+     "rules_fired": [
+      "CMP_ENDO_01",
+      "CMP_PK_01",
+      "DYN_PK_SUB"
+     ]
+    },
+    "repaired": false
+   },
+   "B": {
+    "option_id": "B",
+    "ops": [
+     {
+      "op_id": "OP-01",
+      "kind": "add_codelist_entries",
+      "target_id": "PKTPT",
+      "label": "",
+      "group": "",
+      "day": null,
+      "window_before": null,
+      "window_after": null,
+      "dynamic": false,
+      "repeating": false,
+      "form_id": "",
+      "event_ids": [],
+      "entries": [
+       "48 h",
+       "144 h",
+       "240 h"
+      ],
+      "source_change_ids": [
+       "CH-5",
+       "CH-17"
+      ],
+      "source_page": 27,
+      "source_quote": "At 1st dose: pre-dose and 0.5, 1, 2 (end of infusion), 6, 48, 144 (Day 6), and 240 (Day 10) h after the start of the 1st administration;",
+      "basis": "copied",
+      "rationale": "Under Option B, 48h, 144h, and 240h PK samples are logged on parent visits V2, V7, and V8 rather than creating dedicated sub-visits, requiring these timepoints in the PKTPT codelist.",
+      "uncertainty": "",
+      "citation": {
+       "ok": true,
+       "page": 27,
+       "cited_page": 27,
+       "score": 1.0,
+       "moved": false
+      }
+     },
+     {
+      "op_id": "OP-02",
+      "kind": "add_item",
+      "target_id": "ENDO",
+      "label": "",
+      "group": "",
+      "day": null,
+      "window_before": null,
+      "window_after": null,
+      "dynamic": false,
+      "repeating": false,
+      "form_id": "",
+      "event_ids": [],
+      "entries": [],
+      "source_change_ids": [
+       "CH-3",
+       "CH-8"
+      ],
+      "source_page": 7,
+      "source_quote": "FDA-defined remission at Week 12, defined as Stool frequency subscore=0, Rectal bleeding subscore=0, and Endoscopy subscore =0 or 1.",
+      "basis": "interpreted",
+      "rationale": "Embed the endoscopy subscore into the existing ENDO form (collected at V1 and V8) to support the eligibility criterion at Screening and FDA-defined remission and modified Mayo score at Week 12.",
+      "uncertainty": "",
+      "item": {
+       "id": "ENDOSUB",
+       "label": "Endoscopy Subscore",
+       "type": "number"
+      },
+      "citation": {
+       "ok": true,
+       "page": 7,
+       "cited_page": 7,
+       "score": 1.0,
+       "moved": false
+      }
+     },
+     {
+      "op_id": "OP-03",
+      "kind": "add_item",
+      "target_id": "PMAYO",
+      "label": "",
+      "group": "",
+      "day": null,
+      "window_before": null,
+      "window_after": null,
+      "dynamic": false,
+      "repeating": false,
+      "form_id": "",
+      "event_ids": [],
+      "entries": [],
+      "source_change_ids": [
+       "CH-3"
+      ],
+      "source_page": 7,
+      "source_quote": "Change from Baseline to Week 12 in modified Mayo score (=full Mayo score excluding Physician\u2019s Global Assessment (PGA) subscore). Change from Baseline to Weeks 4, 6, 8, 10, and 12 in PGA score. FDA-defined remission at Week 12, defined as Stool frequency subscore=0, Rectal bleeding subscore=0, and Endoscopy subscore =0 or 1.",
+      "basis": "interpreted",
+      "rationale": "Embed Stool Frequency subscore into existing PMAYO form (collected at V2 through V8) to capture component subscores for modified Mayo score and FDA-defined remission.",
+      "uncertainty": "",
+      "item": {
+       "id": "SFSUB",
+       "label": "Stool Frequency Subscore",
+       "type": "number"
+      },
+      "citation": {
+       "ok": true,
+       "page": 7,
+       "cited_page": 7,
+       "score": 1.0,
+       "moved": false
+      }
+     },
+     {
+      "op_id": "OP-04",
+      "kind": "add_item",
+      "target_id": "PMAYO",
+      "label": "",
+      "group": "",
+      "day": null,
+      "window_before": null,
+      "window_after": null,
+      "dynamic": false,
+      "repeating": false,
+      "form_id": "",
+      "event_ids": [],
+      "entries": [],
+      "source_change_ids": [
+       "CH-3"
+      ],
+      "source_page": 7,
+      "source_quote": "Change from Baseline to Week 12 in modified Mayo score (=full Mayo score excluding Physician\u2019s Global Assessment (PGA) subscore). Change from Baseline to Weeks 4, 6, 8, 10, and 12 in PGA score. FDA-defined remission at Week 12, defined as Stool frequency subscore=0, Rectal bleeding subscore=0, and Endoscopy subscore =0 or 1.",
+      "basis": "interpreted",
+      "rationale": "Embed Rectal Bleeding subscore into existing PMAYO form (collected at V2 through V8) to capture component subscores for modified Mayo score and FDA-defined remission.",
+      "uncertainty": "",
+      "item": {
+       "id": "RBSUB",
+       "label": "Rectal Bleeding Subscore",
+       "type": "number"
+      },
+      "citation": {
+       "ok": true,
+       "page": 7,
+       "cited_page": 7,
+       "score": 1.0,
+       "moved": false
+      }
+     },
+     {
+      "op_id": "OP-05",
+      "kind": "add_item",
+      "target_id": "PMAYO",
+      "label": "",
+      "group": "",
+      "day": null,
+      "window_before": null,
+      "window_after": null,
+      "dynamic": false,
+      "repeating": false,
+      "form_id": "",
+      "event_ids": [],
+      "entries": [],
+      "source_change_ids": [
+       "CH-3"
+      ],
+      "source_page": 7,
+      "source_quote": "Change from Baseline to Week 12 in modified Mayo score (=full Mayo score excluding Physician\u2019s Global Assessment (PGA) subscore). Change from Baseline to Weeks 4, 6, 8, 10, and 12 in PGA score.",
+      "basis": "interpreted",
+      "rationale": "Embed Physician's Global Assessment (PGA) subscore into PMAYO form (which is already collected at Baseline V2 and Weeks 2, 4, 6, 8, 10, 12 [V3-V8]) to support the secondary endpoint of PGA score change at Weeks 4, 6, 8, 10, and 12.",
+      "uncertainty": "",
+      "item": {
+       "id": "PGASUB",
+       "label": "Physician's Global Assessment Subscore",
+       "type": "number"
+      },
+      "citation": {
+       "ok": true,
+       "page": 7,
+       "cited_page": 7,
+       "score": 1.0,
+       "moved": false
+      }
+     },
+     {
+      "op_id": "OP-06",
+      "kind": "add_item",
+      "target_id": "MAYO",
+      "label": "",
+      "group": "",
+      "day": null,
+      "window_before": null,
+      "window_after": null,
+      "dynamic": false,
+      "repeating": false,
+      "form_id": "",
+      "event_ids": [],
+      "entries": [],
+      "source_change_ids": [
+       "CH-3"
+      ],
+      "source_page": 7,
+      "source_quote": "Change from Baseline to Week 12 in modified Mayo score (=full Mayo score excluding Physician\u2019s Global Assessment (PGA) subscore).",
+      "basis": "interpreted",
+      "rationale": "Embed Modified Mayo Score item in the MAYO form (collected at Baseline V2 and Week 12 V8) to directly record the modified Mayo score endpoint.",
+      "uncertainty": "",
+      "item": {
+       "id": "MMAYOTOT",
+       "label": "Modified Mayo Score",
+       "type": "number"
+      },
+      "citation": {
+       "ok": true,
+       "page": 7,
+       "cited_page": 7,
+       "score": 1.0,
+       "moved": false
+      }
+     },
+     {
+      "op_id": "OP-07",
+      "kind": "add_item",
+      "target_id": "AE",
+      "label": "",
+      "group": "",
+      "day": null,
+      "window_before": null,
+      "window_after": null,
+      "dynamic": false,
+      "repeating": false,
+      "form_id": "",
+      "event_ids": [],
+      "entries": [],
+      "source_change_ids": [
+       "CH-20"
+      ],
+      "source_page": 61,
+      "source_quote": "Adverse events of special interest include adverse events observed in earlier clinical development of TJ301 and those resulting from blocking IL-6 signaling shown by other drugs or investigational products.",
+      "basis": "interpreted",
+      "rationale": "Embed a Yes/No flag on the existing AE form to identify whether an adverse event qualifies as an Adverse Event of Special Interest (AESI).",
+      "uncertainty": "",
+      "item": {
+       "id": "AESI",
+       "label": "Adverse Event of Special Interest",
+       "type": "codelist",
+       "codelist": "YN"
+      },
+      "citation": {
+       "ok": true,
+       "page": 61,
+       "cited_page": 61,
+       "score": 1.0,
+       "moved": false
+      }
+     },
+     {
+      "op_id": "OP-08",
+      "kind": "add_item",
+      "target_id": "PK",
+      "label": "",
+      "group": "",
+      "day": null,
+      "window_before": null,
+      "window_after": null,
+      "dynamic": false,
+      "repeating": false,
+      "form_id": "",
+      "event_ids": [],
+      "entries": [],
+      "source_change_ids": [
+       "CH-16"
+      ],
+      "source_page": 50,
+      "source_quote": "Blood sampling for anti-TJ301 antibodies (Visits 3, 4, 6, and 8)",
+      "basis": "interpreted",
+      "rationale": "Under Option B (embedding new assessment items into existing forms wherever possible), embed ADA blood sampling collection into the existing PK blood sampling form, which is already assigned to Visits 3, 4, 6, and 8.",
+      "uncertainty": "",
+      "item": {
+       "id": "ADAPERF",
+       "label": "Anti-TJ301 Antibodies (ADA) Sample Collected",
+       "type": "codelist",
+       "codelist": "YN"
+      },
+      "citation": {
+       "ok": true,
+       "page": 50,
+       "cited_page": 50,
+       "score": 1.0,
+       "moved": false
+      }
+     },
+     {
+      "op_id": "OP-09",
+      "kind": "add_rule",
+      "target_id": "CMP_ENDO_01",
+      "label": "",
+      "group": "",
+      "day": null,
+      "window_before": null,
+      "window_after": null,
+      "dynamic": false,
+      "repeating": false,
+      "form_id": "",
+      "event_ids": [],
+      "entries": [],
+      "source_change_ids": [
+       "CH-8"
+      ],
+      "source_page": 34,
+      "source_quote": "4. During Day -35 to Day-6 prior to Randomisation, an endoscopy subscore \u22652.",
+      "basis": "copied",
+      "rationale": "Enforce the shortened allowable window for screening endoscopy (Day -35 to Day -6 prior to Randomisation at V2).",
+      "uncertainty": "",
+      "rule": {
+       "type": "edit_check",
+       "description": "Screening endoscopy must be performed between Day -35 and Day -6 prior to Randomisation (Visit 2).",
+       "when": "days_between(ENDO.ENDODTC, $V2.DATE) < 6 or days_between(ENDO.ENDODTC, $V2.DATE) > 35",
+       "then": {
+        "action": "open_query",
+        "message": "Screening endoscopy date must be within Day -35 to Day -6 prior to Visit 2 (Randomisation)."
+       },
+       "scope": {
+        "form": "ENDO",
+        "events": [
+         "V1"
+        ]
+       }
+      },
+      "citation": {
+       "ok": true,
+       "page": 34,
+       "cited_page": 34,
+       "score": 1.0,
+       "moved": false
+      }
+     },
+     {
+      "op_id": "OP-10",
+      "kind": "add_rule",
+      "target_id": "CMP_PK_SUB_01",
+      "label": "",
+      "group": "",
+      "day": null,
+      "window_before": null,
+      "window_after": null,
+      "dynamic": false,
+      "repeating": false,
+      "form_id": "",
+      "event_ids": [],
+      "entries": [],
+      "source_change_ids": [
+       "CH-4",
+       "CH-5",
+       "CH-17"
+      ],
+      "source_page": 51,
+      "source_quote": "At Visits 2.1, 2.2, 2.3, 7.1, 7.2, 7,3, and 8.1, no other data will be collected.",
+      "basis": "interpreted",
+      "rationale": "In Option B, PK subgroup visits (48h, 144h, 240h) are consolidated onto parent visits V2, V7, and V8. This check ensures these subgroup timepoints are only entered when PK substudy consent (PKSUB) is Yes.",
+      "uncertainty": "",
+      "rule": {
+       "type": "edit_check",
+       "description": "PK substudy timepoints (48 h, 144 h, 240 h) logged on parent visits V2, V7, or V8 are only for subjects who consented to the PK substudy.",
+       "when": "$V2.RAND.PKSUB = \"No\" and (PK.PKTPT = \"48 h\" or PK.PKTPT = \"144 h\" or PK.PKTPT = \"240 h\")",
+       "then": {
+        "action": "open_query",
+        "message": "48 h, 144 h, and 240 h PK samples are only collected for subjects participating in the PK substudy."
+       },
+       "scope": {
+        "form": "PK",
+        "events": [
+         "V2",
+         "V7",
+         "V8"
+        ]
+       }
+      },
+      "citation": {
+       "ok": true,
+       "page": 51,
+       "cited_page": 51,
+       "score": 1.0,
+       "moved": false
+      }
+     }
+    ],
+    "subjects": [
+     {
+      "id": "T-01",
+      "description": "Compliant PK substudy subject with screening endoscopy inside the Day -35 to Day -6 window (Day -20) and 48 h PK sample at V2.",
+      "exercises": [
+       "CMP_ENDO_01",
+       "CMP_PK_SUB_01"
+      ],
+      "data": {
+       "V1": {
+        "date": "2025-01-10",
+        "ENDO": {
+         "ENDODTC": "2025-01-10",
+         "ENDOSUB": "2"
+        }
+       },
+       "V2": {
+        "date": "2025-01-30",
+        "RAND": {
+         "PKSUB": "Yes"
+        },
+        "PK": {
+         "PKPERF": "Yes",
+         "PKTPT": "48 h"
+        }
+       }
+      },
+      "expect": {
+       "events_added": [],
+       "queries": []
+      }
+     },
+     {
+      "id": "T-02",
+      "description": "Screening endoscopy boundary check: performed on Day -35 and Day -6 boundaries (tested at Day -35 here, valid) while non-PK substudy subject erroneously logs a 48 h sample at V2.",
+      "exercises": [
+       "CMP_ENDO_01",
+       "CMP_PK_SUB_01"
+      ],
+      "data": {
+       "V1": {
+        "date": "2024-12-26",
+        "ENDO": {
+         "ENDODTC": "2024-12-26"
+        }
+       },
+       "V2": {
+        "date": "2025-01-30",
+        "RAND": {
+         "PKSUB": "No"
+        },
+        "PK": {
+         "PKPERF": "Yes",
+         "PKTPT": "48 h"
+        }
+       }
+      },
+      "expect": {
+       "events_added": [],
+       "queries": [
+        "CMP_PK_SUB_01"
+       ]
+      }
+     },
+     {
+      "id": "T-03",
+      "description": "Screening endoscopy too early (Day -36 prior to V2, violating CMP_ENDO_01) and non-PK substudy subject logging a standard Pre-dose sample at V2 (no PK substudy query).",
+      "exercises": [
+       "CMP_ENDO_01",
+       "CMP_PK_SUB_01"
+      ],
+      "data": {
+       "V1": {
+        "date": "2024-12-25",
+        "ENDO": {
+         "ENDODTC": "2024-12-25"
+        }
+       },
+       "V2": {
+        "date": "2025-01-30",
+        "RAND": {
+         "PKSUB": "No"
+        },
+        "PK": {
+         "PKPERF": "Yes",
+         "PKTPT": "Pre-dose"
+        }
+       }
+      },
+      "expect": {
+       "events_added": [],
+       "queries": [
+        "CMP_ENDO_01"
+       ]
+      }
+     },
+     {
+      "id": "T-04",
+      "description": "Screening endoscopy too close to V2 (Day -5 prior to V2, violating CMP_ENDO_01).",
+      "exercises": [
+       "CMP_ENDO_01"
+      ],
+      "data": {
+       "V1": {
+        "date": "2025-01-02",
+        "ENDO": {
+         "ENDODTC": "2025-01-25"
+        }
+       },
+       "V2": {
+        "date": "2025-01-30"
+       }
+      },
+      "expect": {
+       "events_added": [],
+       "queries": [
+        "CMP_ENDO_01"
+       ]
+      }
+     }
+    ],
+    "model": "gemini-4-argon",
+    "prompt_hash": "969577ca3235aabd2cc64057ff30bffee627381cf5eb0ac8abe6dd1196734035",
+    "fixture": false,
+    "valid": true,
+    "problems": [],
+    "tests_planned": {
+     "total": 4,
+     "passed": 4,
+     "results": [
+      {
+       "subject": "T-01",
+       "description": "Compliant PK substudy subject with screening endoscopy inside the Day -35 to Day -6 window (Day -20) and 48 h PK sample at V2.",
+       "exercises": [
+        "CMP_ENDO_01",
+        "CMP_PK_SUB_01"
+       ],
+       "checks": [
+        {
+         "what": "events added",
+         "expected": [],
+         "actual": [],
+         "pass": true
+        },
+        {
+         "what": "queries opened",
+         "expected": [],
+         "actual": [],
+         "pass": true
+        }
+       ],
+       "errors": [],
+       "trace": [
+        {
+         "rule": "CMP_ENDO_01",
+         "event": "V1",
+         "result": false
+        },
+        {
+         "rule": "CMP_PK_SUB_01",
+         "event": "V2",
+         "result": false
+        }
+       ],
+       "pass": true
+      },
+      {
+       "subject": "T-02",
+       "description": "Screening endoscopy boundary check: performed on Day -35 and Day -6 boundaries (tested at Day -35 here, valid) while non-PK substudy subject erroneously logs a 48 h sample at V2.",
+       "exercises": [
+        "CMP_ENDO_01",
+        "CMP_PK_SUB_01"
+       ],
+       "checks": [
+        {
+         "what": "events added",
+         "expected": [],
+         "actual": [],
+         "pass": true
+        },
+        {
+         "what": "queries opened",
+         "expected": [
+          "CMP_PK_SUB_01"
+         ],
+         "actual": [
+          "CMP_PK_SUB_01"
+         ],
+         "pass": true
+        }
+       ],
+       "errors": [],
+       "trace": [
+        {
+         "rule": "CMP_ENDO_01",
+         "event": "V1",
+         "result": false
+        },
+        {
+         "rule": "CMP_PK_SUB_01",
+         "event": "V2",
+         "result": true
+        }
+       ],
+       "pass": true
+      },
+      {
+       "subject": "T-03",
+       "description": "Screening endoscopy too early (Day -36 prior to V2, violating CMP_ENDO_01) and non-PK substudy subject logging a standard Pre-dose sample at V2 (no PK substudy query).",
+       "exercises": [
+        "CMP_ENDO_01",
+        "CMP_PK_SUB_01"
+       ],
+       "checks": [
+        {
+         "what": "events added",
+         "expected": [],
+         "actual": [],
+         "pass": true
+        },
+        {
+         "what": "queries opened",
+         "expected": [
+          "CMP_ENDO_01"
+         ],
+         "actual": [
+          "CMP_ENDO_01"
+         ],
+         "pass": true
+        }
+       ],
+       "errors": [],
+       "trace": [
+        {
+         "rule": "CMP_ENDO_01",
+         "event": "V1",
+         "result": true
+        },
+        {
+         "rule": "CMP_PK_SUB_01",
+         "event": "V2",
+         "result": false
+        }
+       ],
+       "pass": true
+      },
+      {
+       "subject": "T-04",
+       "description": "Screening endoscopy too close to V2 (Day -5 prior to V2, violating CMP_ENDO_01).",
+       "exercises": [
+        "CMP_ENDO_01"
+       ],
+       "checks": [
+        {
+         "what": "events added",
+         "expected": [],
+         "actual": [],
+         "pass": true
+        },
+        {
+         "what": "queries opened",
+         "expected": [
+          "CMP_ENDO_01"
+         ],
+         "actual": [
+          "CMP_ENDO_01"
+         ],
+         "pass": true
+        }
+       ],
+       "errors": [],
+       "trace": [
+        {
+         "rule": "CMP_ENDO_01",
+         "event": "V1",
+         "result": true
+        }
+       ],
+       "pass": true
+      }
+     ],
+     "rules_exercised": [
+      "CMP_ENDO_01",
+      "CMP_PK_SUB_01"
+     ],
+     "rules_fired": [
+      "CMP_ENDO_01",
+      "CMP_PK_SUB_01"
+     ]
+    },
+    "repaired": false
+   },
+   "C": {
+    "option_id": "C",
+    "ops": [
+     {
+      "op_id": "OP-01",
+      "kind": "add_event",
+      "target_id": "V2.1",
+      "label": "Visit 2.1 (PK 48h)",
+      "group": "TRT",
+      "day": 2,
+      "window_before": null,
+      "window_after": null,
+      "dynamic": false,
+      "repeating": false,
+      "form_id": "",
+      "event_ids": [],
+      "entries": [],
+      "source_change_ids": [
+       "CH-5",
+       "CH-17"
+      ],
+      "source_page": 51,
+      "source_quote": "At Visits 2.1, 2.2, 2.3, 7.1, 7.2, 7,3, and 8.1, no other data will be collected.",
+      "basis": "interpreted",
+      "rationale": "Add static PK sub-visit V2.1 at Day 2 (48h post 1st dose) as standard non-dynamic event for all subjects per Option C.",
+      "uncertainty": "",
+      "citation": {
+       "ok": true,
+       "page": 51,
+       "cited_page": 51,
+       "score": 1.0,
+       "moved": false
+      }
+     },
+     {
+      "op_id": "OP-02",
+      "kind": "add_event",
+      "target_id": "V2.2",
+      "label": "Visit 2.2 (PK Day 6)",
+      "group": "TRT",
+      "day": 6,
+      "window_before": 1,
+      "window_after": 1,
+      "dynamic": false,
+      "repeating": false,
+      "form_id": "",
+      "event_ids": [],
+      "entries": [],
+      "source_change_ids": [
+       "CH-5",
+       "CH-17"
+      ],
+      "source_page": 51,
+      "source_quote": "At Visits 2.1, 2.2, 2.3, 7.1, 7.2, 7,3, and 8.1, no other data will be collected.",
+      "basis": "interpreted",
+      "rationale": "Add static PK sub-visit V2.2 at Day 6 (144h post 1st dose) with +/- 1 day window.",
+      "uncertainty": "Window +/- 1 day inferred from standard PK sub-visit schedule for 144h/240h visits.",
+      "citation": {
+       "ok": true,
+       "page": 51,
+       "cited_page": 51,
+       "score": 1.0,
+       "moved": false
+      }
+     },
+     {
+      "op_id": "OP-03",
+      "kind": "add_event",
+      "target_id": "V2.3",
+      "label": "Visit 2.3 (PK Day 10)",
+      "group": "TRT",
+      "day": 10,
+      "window_before": 1,
+      "window_after": 1,
+      "dynamic": false,
+      "repeating": false,
+      "form_id": "",
+      "event_ids": [],
+      "entries": [],
+      "source_change_ids": [
+       "CH-5",
+       "CH-17"
+      ],
+      "source_page": 51,
+      "source_quote": "At Visits 2.1, 2.2, 2.3, 7.1, 7.2, 7,3, and 8.1, no other data will be collected.",
+      "basis": "interpreted",
+      "rationale": "Add static PK sub-visit V2.3 at Day 10 (240h post 1st dose) with +/- 1 day window.",
+      "uncertainty": "Window +/- 1 day inferred from standard PK sub-visit schedule for 144h/240h visits.",
+      "citation": {
+       "ok": true,
+       "page": 51,
+       "cited_page": 51,
+       "score": 1.0,
+       "moved": false
+      }
+     },
+     {
+      "op_id": "OP-04",
+      "kind": "add_event",
+      "target_id": "V7.1",
+      "label": "Visit 7.1 (PK 48h post V7)",
+      "group": "TRT",
+      "day": 72,
+      "window_before": null,
+      "window_after": null,
+      "dynamic": false,
+      "repeating": false,
+      "form_id": "",
+      "event_ids": [],
+      "entries": [],
+      "source_change_ids": [
+       "CH-17"
+      ],
+      "source_page": 51,
+      "source_quote": "At Visits 2.1, 2.2, 2.3, 7.1, 7.2, 7,3, and 8.1, no other data will be collected.",
+      "basis": "interpreted",
+      "rationale": "Add static PK sub-visit V7.1 at Day 72 (48h post 6th dose at V7 Day 70).",
+      "uncertainty": "",
+      "citation": {
+       "ok": true,
+       "page": 51,
+       "cited_page": 51,
+       "score": 1.0,
+       "moved": false
+      }
+     },
+     {
+      "op_id": "OP-05",
+      "kind": "add_event",
+      "target_id": "V7.2",
+      "label": "Visit 7.2 (PK 144h post V7)",
+      "group": "TRT",
+      "day": 76,
+      "window_before": 1,
+      "window_after": 1,
+      "dynamic": false,
+      "repeating": false,
+      "form_id": "",
+      "event_ids": [],
+      "entries": [],
+      "source_change_ids": [
+       "CH-17"
+      ],
+      "source_page": 51,
+      "source_quote": "At Visits 2.1, 2.2, 2.3, 7.1, 7.2, 7,3, and 8.1, no other data will be collected.",
+      "basis": "interpreted",
+      "rationale": "Add static PK sub-visit V7.2 at Day 76 (144h post V7 Day 70) with +/- 1 day window.",
+      "uncertainty": "Window +/- 1 day inferred from standard PK sub-visit schedule.",
+      "citation": {
+       "ok": true,
+       "page": 51,
+       "cited_page": 51,
+       "score": 1.0,
+       "moved": false
+      }
+     },
+     {
+      "op_id": "OP-06",
+      "kind": "add_event",
+      "target_id": "V7.3",
+      "label": "Visit 7.3 (PK 240h post V7)",
+      "group": "TRT",
+      "day": 80,
+      "window_before": 1,
+      "window_after": 1,
+      "dynamic": false,
+      "repeating": false,
+      "form_id": "",
+      "event_ids": [],
+      "entries": [],
+      "source_change_ids": [
+       "CH-17"
+      ],
+      "source_page": 51,
+      "source_quote": "At Visits 2.1, 2.2, 2.3, 7.1, 7.2, 7,3, and 8.1, no other data will be collected.",
+      "basis": "interpreted",
+      "rationale": "Add static PK sub-visit V7.3 at Day 80 (240h post V7 Day 70) with +/- 1 day window.",
+      "uncertainty": "Window +/- 1 day inferred from standard PK sub-visit schedule.",
+      "citation": {
+       "ok": true,
+       "page": 51,
+       "cited_page": 51,
+       "score": 1.0,
+       "moved": false
+      }
+     },
+     {
+      "op_id": "OP-07",
+      "kind": "add_event",
+      "target_id": "V8.1",
+      "label": "Visit 8.1 (PK 504h post V7)",
+      "group": "FU",
+      "day": 91,
+      "window_before": 2,
+      "window_after": 2,
+      "dynamic": false,
+      "repeating": false,
+      "form_id": "",
+      "event_ids": [],
+      "entries": [],
+      "source_change_ids": [
+       "CH-17"
+      ],
+      "source_page": 51,
+      "source_quote": "At Visits 2.1, 2.2, 2.3, 7.1, 7.2, 7,3, and 8.1, no other data will be collected.",
+      "basis": "interpreted",
+      "rationale": "Add static PK sub-visit V8.1 at Day 91 (21 days / 504h post V7 Day 70) in Follow-up with +/- 2 day window.",
+      "uncertainty": "Day 91 and +/- 2 day window inferred from PK sampling schedule between V8 (Day 84) and V9 (Day 105).",
+      "citation": {
+       "ok": true,
+       "page": 51,
+       "cited_page": 51,
+       "score": 1.0,
+       "moved": false
+      }
+     },
+     {
+      "op_id": "OP-08",
+      "kind": "add_codelist_entries",
+      "target_id": "PKTPT",
+      "label": "",
+      "group": "",
+      "day": null,
+      "window_before": null,
+      "window_after": null,
+      "dynamic": false,
+      "repeating": false,
+      "form_id": "",
+      "event_ids": [],
+      "entries": [
+       "48 h",
+       "144 h",
+       "240 h",
+       "504 h"
+      ],
+      "source_change_ids": [
+       "CH-5",
+       "CH-17"
+      ],
+      "source_page": 27,
+      "source_quote": "At 1st dose: pre-dose and 0.5, 1, 2 (end of infusion), 6, 48, 144 (Day 6), and 240 (Day 10) h after the start of the 1st administration;",
+      "basis": "copied",
+      "rationale": "Add PK timepoint entries for the PK subgroup visits (48 h, 144 h, 240 h, and 504 h at V8.1).",
+      "uncertainty": "504 h inferred for V8.1 (Day 91, 21 days post V7).",
+      "citation": {
+       "ok": true,
+       "page": 27,
+       "cited_page": 27,
+       "score": 1.0,
+       "moved": false
+      }
+     },
+     {
+      "op_id": "OP-09",
+      "kind": "assign_form",
+      "target_id": "PK",
+      "label": "",
+      "group": "",
+      "day": null,
+      "window_before": null,
+      "window_after": null,
+      "dynamic": false,
+      "repeating": false,
+      "form_id": "",
+      "event_ids": [
+       "V2.1",
+       "V2.2",
+       "V2.3",
+       "V7.1",
+       "V7.2",
+       "V7.3",
+       "V8.1"
+      ],
+      "entries": [],
+      "source_change_ids": [
+       "CH-17"
+      ],
+      "source_page": 51,
+      "source_quote": "At Visits 2.1, 2.2, 2.3, 7.1, 7.2, 7,3, and 8.1, no other data will be collected.",
+      "basis": "copied",
+      "rationale": "Assign existing PK form (which already includes form-level gating item PKPERF) to the new static PK visits.",
+      "uncertainty": "",
+      "citation": {
+       "ok": true,
+       "page": 51,
+       "cited_page": 51,
+       "score": 1.0,
+       "moved": false
+      }
+     },
+     {
+      "op_id": "OP-10",
+      "kind": "add_form",
+      "target_id": "ADA",
+      "label": "Anti-TJ301 Antibodies (ADA) Sampling",
+      "group": "",
+      "day": null,
+      "window_before": null,
+      "window_after": null,
+      "dynamic": false,
+      "repeating": false,
+      "form_id": "",
+      "event_ids": [],
+      "entries": [],
+      "source_change_ids": [
+       "CH-16"
+      ],
+      "source_page": 50,
+      "source_quote": "Blood sampling for anti-TJ301 antibodies (Visits 3, 4, 6, and 8)",
+      "basis": "copied",
+      "rationale": "Create standalone form for ADA blood sampling per Option C.",
+      "uncertainty": "",
+      "citation": {
+       "ok": true,
+       "page": 50,
+       "cited_page": 50,
+       "score": 1.0,
+       "moved": false
+      }
+     },
+     {
+      "op_id": "OP-11",
+      "kind": "add_item",
+      "target_id": "ADA",
+      "label": "",
+      "group": "",
+      "day": null,
+      "window_before": null,
+      "window_after": null,
+      "dynamic": false,
+      "repeating": false,
+      "form_id": "",
+      "event_ids": [],
+      "entries": [],
+      "source_change_ids": [
+       "CH-16"
+      ],
+      "source_page": 50,
+      "source_quote": "Blood sampling for anti-TJ301 antibodies (Visits 3, 4, 6, and 8)",
+      "basis": "interpreted",
+      "rationale": "Add collection datetime item to ADA form.",
+      "uncertainty": "",
+      "item": {
+       "id": "ADADTC",
+       "label": "ADA Sample Collection Date/Time",
+       "type": "datetime"
+      },
+      "citation": {
+       "ok": true,
+       "page": 50,
+       "cited_page": 50,
+       "score": 1.0,
+       "moved": false
+      }
+     },
+     {
+      "op_id": "OP-12",
+      "kind": "assign_form",
+      "target_id": "ADA",
+      "label": "",
+      "group": "",
+      "day": null,
+      "window_before": null,
+      "window_after": null,
+      "dynamic": false,
+      "repeating": false,
+      "form_id": "",
+      "event_ids": [
+       "V2",
+       "V3",
+       "V4",
+       "V6",
+       "V8",
+       "V9"
+      ],
+      "entries": [],
+      "source_change_ids": [
+       "CH-16"
+      ],
+      "source_page": 50,
+      "source_quote": "Blood sampling for anti-TJ301 antibodies (Visits 3, 4, 6, and 8)",
+      "basis": "interpreted",
+      "rationale": "Assign ADA form to V3 as added by CH-16, plus baseline V2, treatment visits V4, V6, V8, and follow-up V9.",
+      "uncertainty": "V2 and V9 included alongside V3, V4, V6, V8 per full study schedule.",
+      "citation": {
+       "ok": true,
+       "page": 50,
+       "cited_page": 50,
+       "score": 1.0,
+       "moved": false
+      }
+     },
+     {
+      "op_id": "OP-13",
+      "kind": "add_form",
+      "target_id": "VS",
+      "label": "Body Weight",
+      "group": "",
+      "day": null,
+      "window_before": null,
+      "window_after": null,
+      "dynamic": false,
+      "repeating": false,
+      "form_id": "",
+      "event_ids": [],
+      "entries": [],
+      "source_change_ids": [
+       "CH-19"
+      ],
+      "source_page": 55,
+      "source_quote": "Body weight only will be measured at Visits 1.1, 4, 6 and 8.",
+      "basis": "copied",
+      "rationale": "Add standalone form for body weight measurement per CH-19 and Option C.",
+      "uncertainty": "",
+      "citation": {
+       "ok": true,
+       "page": 55,
+       "cited_page": 55,
+       "score": 1.0,
+       "moved": false
+      }
+     },
+     {
+      "op_id": "OP-14",
+      "kind": "add_item",
+      "target_id": "VS",
+      "label": "",
+      "group": "",
+      "day": null,
+      "window_before": null,
+      "window_after": null,
+      "dynamic": false,
+      "repeating": false,
+      "form_id": "",
+      "event_ids": [],
+      "entries": [],
+      "source_change_ids": [
+       "CH-19"
+      ],
+      "source_page": 55,
+      "source_quote": "Body weight only will be measured at Visits 1.1, 4, 6 and 8.",
+      "basis": "copied",
+      "rationale": "Add body weight numeric item to VS form.",
+      "uncertainty": "",
+      "item": {
+       "id": "WEIGHT",
+       "label": "Body Weight (kg)",
+       "type": "number"
+      },
+      "citation": {
+       "ok": true,
+       "page": 55,
+       "cited_page": 55,
+       "score": 1.0,
+       "moved": false
+      }
+     },
+     {
+      "op_id": "OP-15",
+      "kind": "assign_form",
+      "target_id": "VS",
+      "label": "",
+      "group": "",
+      "day": null,
+      "window_before": null,
+      "window_after": null,
+      "dynamic": false,
+      "repeating": false,
+      "form_id": "",
+      "event_ids": [
+       "V1",
+       "V1.1",
+       "V2",
+       "V4",
+       "V6",
+       "V8",
+       "V9"
+      ],
+      "entries": [],
+      "source_change_ids": [
+       "CH-19"
+      ],
+      "source_page": 55,
+      "source_quote": "Body weight only will be measured at Visits 1.1, 4, 6 and 8.",
+      "basis": "interpreted",
+      "rationale": "Assign VS (body weight) form to Visits 1.1, 4, 6, 8 (excluding V3, V5, V7 per CH-19) as well as V1, V2, V9.",
+      "uncertainty": "V1, V2, V9 included where full physical examination is conducted.",
+      "citation": {
+       "ok": true,
+       "page": 55,
+       "cited_page": 55,
+       "score": 1.0,
+       "moved": false
+      }
+     },
+     {
+      "op_id": "OP-16",
+      "kind": "add_form",
+      "target_id": "DIARY",
+      "label": "Subject Diary Dispensing and Review",
+      "group": "",
+      "day": null,
+      "window_before": null,
+      "window_after": null,
+      "dynamic": false,
+      "repeating": false,
+      "form_id": "",
+      "event_ids": [],
+      "entries": [],
+      "source_change_ids": [
+       "CH-26"
+      ],
+      "source_page": 95,
+      "source_quote": "Add diary dispensing and diary review",
+      "basis": "copied",
+      "rationale": "Add standalone form for diary dispensing and review per CH-26 and Option C.",
+      "uncertainty": "",
+      "citation": {
+       "ok": true,
+       "page": 95,
+       "cited_page": 95,
+       "score": 1.0,
+       "moved": false
+      }
+     },
+     {
+      "op_id": "OP-17",
+      "kind": "add_item",
+      "target_id": "DIARY",
+      "label": "",
+      "group": "",
+      "day": null,
+      "window_before": null,
+      "window_after": null,
+      "dynamic": false,
+      "repeating": false,
+      "form_id": "",
+      "event_ids": [],
+      "entries": [],
+      "source_change_ids": [
+       "CH-26"
+      ],
+      "source_page": 95,
+      "source_quote": "Add diary dispensing and diary review",
+      "basis": "interpreted",
+      "rationale": "Add Yes/No item to record diary dispensing and review.",
+      "uncertainty": "",
+      "item": {
+       "id": "DIARYREV",
+       "label": "Diary Dispensed / Reviewed",
+       "type": "codelist",
+       "codelist": "YN"
+      },
+      "citation": {
+       "ok": true,
+       "page": 95,
+       "cited_page": 95,
+       "score": 1.0,
+       "moved": false
+      }
+     },
+     {
+      "op_id": "OP-18",
+      "kind": "assign_form",
+      "target_id": "DIARY",
+      "label": "",
+      "group": "",
+      "day": null,
+      "window_before": null,
+      "window_after": null,
+      "dynamic": false,
+      "repeating": false,
+      "form_id": "",
+      "event_ids": [
+       "V2"
+      ],
+      "entries": [],
+      "source_change_ids": [
+       "CH-26"
+      ],
+      "source_page": 95,
+      "source_quote": "Add diary dispensing and diary review",
+      "basis": "copied",
+      "rationale": "Assign DIARY form to Baseline Visit (Visit 2) per CH-26.",
+      "uncertainty": "",
+      "citation": {
+       "ok": true,
+       "page": 95,
+       "cited_page": 95,
+       "score": 1.0,
+       "moved": false
+      }
+     },
+     {
+      "op_id": "OP-19",
+      "kind": "add_item",
+      "target_id": "AE",
+      "label": "",
+      "group": "",
+      "day": null,
+      "window_before": null,
+      "window_after": null,
+      "dynamic": false,
+      "repeating": false,
+      "form_id": "",
+      "event_ids": [],
+      "entries": [],
+      "source_change_ids": [
+       "CH-20"
+      ],
+      "source_page": 61,
+      "source_quote": "Adverse events of special interest include adverse events observed in earlier clinical development of TJ301 and those resulting from blocking IL-6 signaling shown by other drugs or investigational products.",
+      "basis": "interpreted",
+      "rationale": "Add AESI flag item to existing AE form to capture Adverse Events of Special Interest introduced in CH-20.",
+      "uncertainty": "",
+      "item": {
+       "id": "AESI",
+       "label": "Adverse Event of Special Interest (AESI)",
+       "type": "codelist",
+       "codelist": "YN"
+      },
+      "citation": {
+       "ok": true,
+       "page": 61,
+       "cited_page": 61,
+       "score": 1.0,
+       "moved": false
+      }
+     },
+     {
+      "op_id": "OP-20",
+      "kind": "add_rule",
+      "target_id": "CMP_ENDO_01",
+      "label": "",
+      "group": "",
+      "day": null,
+      "window_before": null,
+      "window_after": null,
+      "dynamic": false,
+      "repeating": false,
+      "form_id": "",
+      "event_ids": [],
+      "entries": [],
+      "source_change_ids": [
+       "CH-8"
+      ],
+      "source_page": 34,
+      "source_quote": "4. During Day -35 to Day-6 prior to Randomisation, an endoscopy subscore \u22652.",
+      "basis": "copied",
+      "rationale": "Enforce shortened screening endoscopy window of Day -35 to Day -6 relative to Visit 2 (Randomisation).",
+      "uncertainty": "",
+      "rule": {
+       "type": "edit_check",
+       "description": "Screening endoscopy must be performed between Day -35 and Day -6 prior to Randomisation (Visit 2).",
+       "when": "days_between(ENDO.ENDODTC, $V2.DATE) < 6 or days_between(ENDO.ENDODTC, $V2.DATE) > 35",
+       "then": {
+        "action": "open_query",
+        "message": "Screening endoscopy date is outside the allowable window of Day -35 to Day -6 prior to Randomisation."
+       },
+       "scope": {
+        "form": "ENDO",
+        "events": [
+         "V1"
+        ]
+       }
+      },
+      "citation": {
+       "ok": true,
+       "page": 34,
+       "cited_page": 34,
+       "score": 1.0,
+       "moved": false
+      }
+     },
+     {
+      "op_id": "OP-21",
+      "kind": "add_rule",
+      "target_id": "CMP_PK_SUB_01",
+      "label": "",
+      "group": "",
+      "day": null,
+      "window_before": null,
+      "window_after": null,
+      "dynamic": false,
+      "repeating": false,
+      "form_id": "",
+      "event_ids": [],
+      "entries": [],
+      "source_change_ids": [
+       "CH-4",
+       "CH-17"
+      ],
+      "source_page": 26,
+      "source_quote": "Randomisation will be stratified by prior corticosteroids treatment (yes/no) and consent to participate in PK substudy (yes/no).",
+      "basis": "interpreted",
+      "rationale": "In Option C, V2.1-V8.1 are static visits for all subjects gated by PKPERF; query if PKPERF is Yes when PKSUB is No.",
+      "uncertainty": "",
+      "rule": {
+       "type": "edit_check",
+       "description": "PK sample at PK subgroup visits should not be collected if subject did not consent to PK substudy.",
+       "when": "PK.PKPERF = \"Yes\" and $V2.RAND.PKSUB = \"No\"",
+       "then": {
+        "action": "open_query",
+        "message": "PK sample marked as collected at PK subgroup visit, but subject did not consent to PK substudy at Randomisation."
+       },
+       "scope": {
+        "form": "PK",
+        "events": [
+         "V2.1",
+         "V2.2",
+         "V2.3",
+         "V7.1",
+         "V7.2",
+         "V7.3",
+         "V8.1"
+        ]
+       }
+      },
+      "citation": {
+       "ok": true,
+       "page": 26,
+       "cited_page": 26,
+       "score": 1.0,
+       "moved": false
+      }
+     },
+     {
+      "op_id": "OP-22",
+      "kind": "add_rule",
+      "target_id": "CMP_PK_48H_V21",
+      "label": "",
+      "group": "",
+      "day": null,
+      "window_before": null,
+      "window_after": null,
+      "dynamic": false,
+      "repeating": false,
+      "form_id": "",
+      "event_ids": [],
+      "entries": [],
+      "source_change_ids": [
+       "CH-5",
+       "CH-17"
+      ],
+      "source_page": 27,
+      "source_quote": "At 1st dose: pre-dose and 0.5, 1, 2 (end of infusion), 6, 48, 144 (Day 6), and 240 (Day 10) h after the start of the 1st administration;",
+      "basis": "interpreted",
+      "rationale": "Check 48h PK sampling timepoint at V2.1 against V2 EXSTDTC with a +/- 2h tolerance.",
+      "uncertainty": "+/- 2h tolerance window for 48h PK sample inferred from standard PK sampling window table.",
+      "rule": {
+       "type": "edit_check",
+       "description": "At V2.1, 48 h PK sample must be within +/- 2 hours of 48 hours after start of 1st dose at V2.",
+       "when": "PK.PKPERF = \"Yes\" and abs(hours_between($V2.EX.EXSTDTC, PK.PKDTC) - 48) > 2",
+       "then": {
+        "action": "open_query",
+        "message": "V2.1 PK sample date/time is outside the 48h +/- 2h window from start of 1st IMP administration."
+       },
+       "scope": {
+        "form": "PK",
+        "events": [
+         "V2.1"
+        ]
+       }
+      },
+      "citation": {
+       "ok": true,
+       "page": 27,
+       "cited_page": 27,
+       "score": 1.0,
+       "moved": false
+      }
+     },
+     {
+      "op_id": "OP-23",
+      "kind": "modify_rule",
+      "target_id": "CMP_PK_01",
+      "label": "",
+      "group": "",
+      "day": null,
+      "window_before": null,
+      "window_after": null,
+      "dynamic": false,
+      "repeating": false,
+      "form_id": "",
+      "event_ids": [],
+      "entries": [],
+      "source_change_ids": [
+       "CH-17"
+      ],
+      "source_page": 51,
+      "source_quote": "At Visits 2.1, 2.2, 2.3, 7.1, 7.2, 7,3, and 8.1, no other data will be collected.",
+      "basis": "inferred",
+      "rationale": "Extend existing edit check CMP_PK_01 scope to include the newly added PK sub-visits.",
+      "uncertainty": "Inferred from existing build rule CMP_PK_01.",
+      "rule": {
+       "type": "edit_check",
+       "description": "PK sample date cannot be before first dose date.",
+       "when": "PK.PKDTC < $V2.EX.EXSTDTC",
+       "then": {
+        "action": "open_query",
+        "message": "PK sample date is before the first dose."
+       },
+       "scope": {
+        "form": "PK",
+        "events": [
+         "V2.1",
+         "V2.2",
+         "V2.3",
+         "V3",
+         "V4",
+         "V5",
+         "V6",
+         "V7",
+         "V7.1",
+         "V7.2",
+         "V7.3",
+         "V8",
+         "V8.1",
+         "V9"
+        ]
+       }
+      },
+      "citation": {
+       "ok": true,
+       "page": 51,
+       "cited_page": 51,
+       "score": 1.0,
+       "moved": false
+      }
+     },
+     {
+      "op_id": "OP-24",
+      "kind": "update_review_plan",
+      "target_id": "SDV100",
+      "label": "",
+      "group": "",
+      "day": null,
+      "window_before": null,
+      "window_after": null,
+      "dynamic": false,
+      "repeating": false,
+      "form_id": "PK",
+      "event_ids": [
+       "V2",
+       "V2.1",
+       "V2.2",
+       "V2.3",
+       "V3",
+       "V4",
+       "V5",
+       "V6",
+       "V7",
+       "V7.1",
+       "V7.2",
+       "V7.3",
+       "V8",
+       "V8.1",
+       "V9"
+      ],
+      "entries": [],
+      "source_change_ids": [],
+      "source_page": null,
+      "source_quote": "",
+      "basis": "inferred",
+      "rationale": "Extend 100% SDV review plan for PK form to cover the new static PK sub-visits.",
+      "uncertainty": "Inferred from existing SDV100 review plan which covers PK at all visits where it is collected.",
+      "citation": null
+     }
+    ],
+    "subjects": [
+     {
+      "id": "T-01",
+      "description": "PK substudy participant with all visits and samples on schedule and within boundary windows (Day -35 endoscopy, 48h+2h PK sample at V2.1, and boundary day windows for V2.2, V2.3, V7.2, V7.3, V8.1).",
+      "exercises": [
+       "CMP_ENDO_01",
+       "CMP_PK_SUB_01",
+       "CMP_PK_48H_V21",
+       "CMP_PK_01",
+       "WINDOW:V2.2",
+       "WINDOW:V2.3",
+       "WINDOW:V7.2",
+       "WINDOW:V7.3",
+       "WINDOW:V8.1"
+      ],
+      "data": {
+       "V1": {
+        "date": "2025-01-01",
+        "ENDO": {
+         "ENDODTC": "2024-12-25"
+        }
+       },
+       "V2": {
+        "date": "2025-01-29",
+        "RAND": {
+         "PKSUB": "Yes"
+        },
+        "EX": {
+         "EXSTDTC": "2025-01-29T09:00",
+         "EXENDTC": "2025-01-29T11:00"
+        }
+       },
+       "V2.1": {
+        "date": "2025-01-31",
+        "PK": {
+         "PKPERF": "Yes",
+         "PKDTC": "2025-01-31T11:00",
+         "PKTPT": "48 h"
+        }
+       },
+       "V2.2": {
+        "date": "2025-02-05"
+       },
+       "V2.3": {
+        "date": "2025-02-07"
+       },
+       "V7": {
+        "date": "2025-04-09"
+       },
+       "V7.1": {
+        "date": "2025-04-11"
+       },
+       "V7.2": {
+        "date": "2025-04-16"
+       },
+       "V7.3": {
+        "date": "2025-04-18"
+       },
+       "V8.1": {
+        "date": "2025-05-02"
+       }
+      },
+      "expect": {
+       "events_added": [],
+       "queries": []
+      }
+     },
+     {
+      "id": "T-02",
+      "description": "Screening endoscopy performed too early (Day -36, outside Day -35 to Day -6 window) and V2.1 48h PK sample taken 3 hours late (51h post dose).",
+      "exercises": [
+       "CMP_ENDO_01",
+       "CMP_PK_48H_V21"
+      ],
+      "data": {
+       "V1": {
+        "date": "2024-12-24",
+        "ENDO": {
+         "ENDODTC": "2024-12-24"
+        }
+       },
+       "V2": {
+        "date": "2025-01-29",
+        "RAND": {
+         "PKSUB": "Yes"
+        },
+        "EX": {
+         "EXSTDTC": "2025-01-29T09:00",
+         "EXENDTC": "2025-01-29T11:00"
+        }
+       },
+       "V2.1": {
+        "date": "2025-01-31",
+        "PK": {
+         "PKPERF": "Yes",
+         "PKDTC": "2025-01-31T12:00"
+        }
+       }
+      },
+      "expect": {
+       "events_added": [],
+       "queries": [
+        "CMP_ENDO_01",
+        "CMP_PK_48H_V21"
+       ]
+      }
+     },
+     {
+      "id": "T-03",
+      "description": "Non-PK substudy participant (PKSUB = No) who erroneously had PK sample collected at V2.1, plus PK sample timestamp before first dose at V2.2.",
+      "exercises": [
+       "CMP_PK_SUB_01",
+       "CMP_PK_01",
+       "CMP_ENDO_01"
+      ],
+      "data": {
+       "V1": {
+        "date": "2025-01-15",
+        "ENDO": {
+         "ENDODTC": "2025-01-23"
+        }
+       },
+       "V2": {
+        "date": "2025-01-29",
+        "RAND": {
+         "PKSUB": "No"
+        },
+        "EX": {
+         "EXSTDTC": "2025-01-29T09:00",
+         "EXENDTC": "2025-01-29T11:00"
+        }
+       },
+       "V2.1": {
+        "date": "2025-01-31",
+        "PK": {
+         "PKPERF": "Yes",
+         "PKDTC": "2025-01-31T09:00"
+        }
+       },
+       "V2.2": {
+        "date": "2025-02-04",
+        "PK": {
+         "PKPERF": "No",
+         "PKDTC": "2025-01-28T09:00"
+        }
+       }
+      },
+      "expect": {
+       "events_added": [],
+       "queries": [
+        "CMP_PK_SUB_01",
+        "CMP_PK_01"
+       ]
+      }
+     },
+     {
+      "id": "T-04",
+      "description": "PK substudy participant with out-of-window visit dates for V2.2 (Day 8), V2.3 (Day 12), V7.2 (Day 78), V7.3 (Day 82), and V8.1 (Day 94).",
+      "exercises": [
+       "WINDOW:V2.2",
+       "WINDOW:V2.3",
+       "WINDOW:V7.2",
+       "WINDOW:V7.3",
+       "WINDOW:V8.1",
+       "CMP_PK_SUB_01"
+      ],
+      "data": {
+       "V2": {
+        "date": "2025-01-29",
+        "RAND": {
+         "PKSUB": "No"
+        }
+       },
+       "V2.2": {
+        "date": "2025-02-06",
+        "PK": {
+         "PKPERF": "No"
+        }
+       },
+       "V2.3": {
+        "date": "2025-02-10",
+        "PK": {
+         "PKPERF": "No"
+        }
+       },
+       "V7.2": {
+        "date": "2025-04-17",
+        "PK": {
+         "PKPERF": "No"
+        }
+       },
+       "V7.3": {
+        "date": "2025-04-21",
+        "PK": {
+         "PKPERF": "No"
+        }
+       },
+       "V8.1": {
+        "date": "2025-05-03",
+        "PK": {
+         "PKPERF": "No"
+        }
+       }
+      },
+      "expect": {
+       "events_added": [],
+       "queries": [
+        "WINDOW:V2.2",
+        "WINDOW:V2.3",
+        "WINDOW:V7.2",
+        "WINDOW:V7.3",
+        "WINDOW:V8.1"
+       ]
+      }
+     }
+    ],
+    "model": "gemini-4-argon",
+    "prompt_hash": "9eb3f7dd91bfa80e144318c8b614e245326b6a77dfd0df37ef263d06ab65b351",
+    "fixture": false,
+    "valid": true,
+    "problems": [],
+    "tests_planned": {
+     "total": 4,
+     "passed": 4,
+     "results": [
+      {
+       "subject": "T-01",
+       "description": "PK substudy participant with all visits and samples on schedule and within boundary windows (Day -35 endoscopy, 48h+2h PK sample at V2.1, and boundary day windows for V2.2, V2.3, V7.2, V7.3, V8.1).",
+       "exercises": [
+        "CMP_ENDO_01",
+        "CMP_PK_SUB_01",
+        "CMP_PK_48H_V21",
+        "CMP_PK_01",
+        "WINDOW:V2.2",
+        "WINDOW:V2.3",
+        "WINDOW:V7.2",
+        "WINDOW:V7.3",
+        "WINDOW:V8.1"
+       ],
+       "checks": [
+        {
+         "what": "events added",
+         "expected": [],
+         "actual": [],
+         "pass": true
+        },
+        {
+         "what": "queries opened",
+         "expected": [],
+         "actual": [],
+         "pass": true
+        }
+       ],
+       "errors": [],
+       "trace": [
+        {
+         "rule": "CMP_PK_01",
+         "event": "V2.1",
+         "result": false
+        },
+        {
+         "rule": "CMP_EX_01",
+         "event": "V2",
+         "result": false
+        },
+        {
+         "rule": "CMP_ENDO_01",
+         "event": "V1",
+         "result": false
+        },
+        {
+         "rule": "CMP_PK_SUB_01",
+         "event": "V2.1",
+         "result": false
+        },
+        {
+         "rule": "CMP_PK_48H_V21",
+         "event": "V2.1",
+         "result": false
+        }
+       ],
+       "pass": true
+      },
+      {
+       "subject": "T-02",
+       "description": "Screening endoscopy performed too early (Day -36, outside Day -35 to Day -6 window) and V2.1 48h PK sample taken 3 hours late (51h post dose).",
+       "exercises": [
+        "CMP_ENDO_01",
+        "CMP_PK_48H_V21"
+       ],
+       "checks": [
+        {
+         "what": "events added",
+         "expected": [],
+         "actual": [],
+         "pass": true
+        },
+        {
+         "what": "queries opened",
+         "expected": [
+          "CMP_ENDO_01",
+          "CMP_PK_48H_V21"
+         ],
+         "actual": [
+          "CMP_ENDO_01",
+          "CMP_PK_48H_V21"
+         ],
+         "pass": true
+        }
+       ],
+       "errors": [],
+       "trace": [
+        {
+         "rule": "CMP_PK_01",
+         "event": "V2.1",
+         "result": false
+        },
+        {
+         "rule": "CMP_EX_01",
+         "event": "V2",
+         "result": false
+        },
+        {
+         "rule": "CMP_ENDO_01",
+         "event": "V1",
+         "result": true
+        },
+        {
+         "rule": "CMP_PK_SUB_01",
+         "event": "V2.1",
+         "result": false
+        },
+        {
+         "rule": "CMP_PK_48H_V21",
+         "event": "V2.1",
+         "result": true
+        }
+       ],
+       "pass": true
+      },
+      {
+       "subject": "T-03",
+       "description": "Non-PK substudy participant (PKSUB = No) who erroneously had PK sample collected at V2.1, plus PK sample timestamp before first dose at V2.2.",
+       "exercises": [
+        "CMP_PK_SUB_01",
+        "CMP_PK_01",
+        "CMP_ENDO_01"
+       ],
+       "checks": [
+        {
+         "what": "events added",
+         "expected": [],
+         "actual": [],
+         "pass": true
+        },
+        {
+         "what": "queries opened",
+         "expected": [
+          "CMP_PK_01",
+          "CMP_PK_SUB_01"
+         ],
+         "actual": [
+          "CMP_PK_01",
+          "CMP_PK_SUB_01"
+         ],
+         "pass": true
+        }
+       ],
+       "errors": [],
+       "trace": [
+        {
+         "rule": "CMP_PK_01",
+         "event": "V2.1",
+         "result": false
+        },
+        {
+         "rule": "CMP_PK_01",
+         "event": "V2.2",
+         "result": true
+        },
+        {
+         "rule": "CMP_EX_01",
+         "event": "V2",
+         "result": false
+        },
+        {
+         "rule": "CMP_ENDO_01",
+         "event": "V1",
+         "result": false
+        },
+        {
+         "rule": "CMP_PK_SUB_01",
+         "event": "V2.1",
+         "result": true
+        },
+        {
+         "rule": "CMP_PK_SUB_01",
+         "event": "V2.2",
+         "result": false
+        },
+        {
+         "rule": "CMP_PK_48H_V21",
+         "event": "V2.1",
+         "result": false
+        }
+       ],
+       "pass": true
+      },
+      {
+       "subject": "T-04",
+       "description": "PK substudy participant with out-of-window visit dates for V2.2 (Day 8), V2.3 (Day 12), V7.2 (Day 78), V7.3 (Day 82), and V8.1 (Day 94).",
+       "exercises": [
+        "WINDOW:V2.2",
+        "WINDOW:V2.3",
+        "WINDOW:V7.2",
+        "WINDOW:V7.3",
+        "WINDOW:V8.1",
+        "CMP_PK_SUB_01"
+       ],
+       "checks": [
+        {
+         "what": "events added",
+         "expected": [],
+         "actual": [],
+         "pass": true
+        },
+        {
+         "what": "queries opened",
+         "expected": [
+          "WINDOW:V2.2",
+          "WINDOW:V2.3",
+          "WINDOW:V7.2",
+          "WINDOW:V7.3",
+          "WINDOW:V8.1"
+         ],
+         "actual": [
+          "WINDOW:V2.2",
+          "WINDOW:V2.3",
+          "WINDOW:V7.2",
+          "WINDOW:V7.3",
+          "WINDOW:V8.1"
+         ],
+         "pass": true
+        }
+       ],
+       "errors": [],
+       "trace": [
+        {
+         "rule": "CMP_PK_01",
+         "event": "V2.2",
+         "result": "not evaluable"
+        },
+        {
+         "rule": "CMP_PK_01",
+         "event": "V2.3",
+         "result": "not evaluable"
+        },
+        {
+         "rule": "CMP_PK_01",
+         "event": "V7.2",
+         "result": "not evaluable"
+        },
+        {
+         "rule": "CMP_PK_01",
+         "event": "V7.3",
+         "result": "not evaluable"
+        },
+        {
+         "rule": "CMP_PK_01",
+         "event": "V8.1",
+         "result": "not evaluable"
+        },
+        {
+         "rule": "CMP_PK_SUB_01",
+         "event": "V2.2",
+         "result": false
+        },
+        {
+         "rule": "CMP_PK_SUB_01",
+         "event": "V2.3",
+         "result": false
+        },
+        {
+         "rule": "CMP_PK_SUB_01",
+         "event": "V7.2",
+         "result": false
+        },
+        {
+         "rule": "CMP_PK_SUB_01",
+         "event": "V7.3",
+         "result": false
+        },
+        {
+         "rule": "CMP_PK_SUB_01",
+         "event": "V8.1",
+         "result": false
+        }
+       ],
+       "pass": true
+      }
+     ],
+     "rules_exercised": [
+      "CMP_ENDO_01",
+      "CMP_PK_01",
+      "CMP_PK_48H_V21",
+      "CMP_PK_SUB_01"
+     ],
+     "rules_fired": [
+      "CMP_ENDO_01",
+      "CMP_PK_01",
+      "CMP_PK_48H_V21",
+      "CMP_PK_SUB_01"
+     ]
+    },
+    "repaired": false
+   }
+  },
+  "audits": {
+   "A": {
+    "findings": [
+     {
+      "id": "F-1",
+      "kind": "mismatch",
+      "op_id": "OP-07",
+      "change_id": "CH-17",
+      "page": 44,
+      "severity": "high",
+      "detail": "OP-07 configures Visit 8.1 at Day 91 with a window of \u00b11 day and label 'Visit 8.1 (PK 504h)'. According to Table 1 (p. 44) and Section 6.2.5 (p. 51), Visit 8.1 is on Day 90 (480 h after the 6th administration on Day 70) with an allowed window of \u00b12 days.",
+      "p_needs_human": 0.9837590289526458,
+      "routed": true
+     },
+     {
+      "id": "F-2",
+      "kind": "mismatch",
+      "op_id": "OP-08",
+      "change_id": "CH-17",
+      "page": 51,
+      "severity": "high",
+      "detail": "OP-08 adds '504 h' to the PKTPT codelist instead of '480 h', contradicting the 6th-dose PK sampling schedule on pages 27 and 51 (480 h / Day 90 after start of 6th administration). In addition, the cited quote on page 27 only lists 1st-dose timepoints and does not support the 6th-dose timepoint.",
+      "p_needs_human": 0.9836637982320159,
+      "routed": true
+     },
+     {
+      "id": "F-3",
+      "kind": "mismatch",
+      "op_id": "OP-02",
+      "change_id": "CH-17",
+      "page": 44,
+      "severity": "medium",
+      "detail": "OP-02 creates Visit 2.2 (Day 6) without an allowed visit window, whereas Table 1 (p. 44) and Section 6.2.5 (p. 51, \u00b124 hour for 144 h) specify an allowed window of \u00b11 day.",
+      "p_needs_human": 0.984057512802064,
+      "routed": true
+     },
+     {
+      "id": "F-4",
+      "kind": "mismatch",
+      "op_id": "OP-03",
+      "change_id": "CH-17",
+      "page": 44,
+      "severity": "medium",
+      "detail": "OP-03 creates Visit 2.3 (Day 10) without an allowed visit window, whereas Table 1 (p. 44) and Section 6.2.5 (p. 51, \u00b124 hour for 240 h) specify an allowed window of \u00b11 day.",
+      "p_needs_human": 0.99,
+      "routed": true
+     },
+     {
+      "id": "F-5",
+      "kind": "mismatch",
+      "op_id": "OP-06",
+      "change_id": "CH-17",
+      "page": 44,
+      "severity": "medium",
+      "detail": "OP-06 creates Visit 7.3 (Day 80) without an allowed visit window, whereas Table 1 (p. 44) and Section 6.2.5 (p. 51, \u00b124 hour for 240 h) specify an allowed window of \u00b11 day.",
+      "p_needs_human": 0.9762309838474267,
+      "routed": true
+     },
+     {
+      "id": "F-6",
+      "kind": "uncertain",
+      "op_id": "OP-05",
+      "change_id": "CH-17",
+      "page": 51,
+      "severity": "medium",
+      "detail": "OP-05 creates Visit 7.2 (Day 76, 144 h post-6th dose) without a visit window, matching the blank window cell in Table 1 (p. 44), whereas Section 6.2.5 (p. 51) specifies an acceptable time window of \u00b124 hours (\u00b11 day) for 144 h post-dosing.",
+      "p_needs_human": 0.9544647757040557,
+      "routed": true
+     },
+     {
+      "id": "F-7",
+      "kind": "untraceable",
+      "op_id": "OP-01",
+      "change_id": "CH-17",
+      "page": 51,
+      "severity": "low",
+      "detail": "OP-01 through OP-06 cite only the sentence 'At Visits 2.1, 2.2, 2.3, 7.1, 7.2, 7,3, and 8.1, no other data will be collected' on page 51, which does not state the study day numbers, treatment period grouping, or PK hour labels (e.g., Day 2, Day 72) found in Table 1 on page 44.",
+      "p_needs_human": 0.890874280298214,
+      "routed": true
+     },
+     {
+      "id": "F-8",
+      "kind": "untraceable",
+      "op_id": "OP-16",
+      "change_id": "CH-16",
+      "page": 50,
+      "severity": "low",
+      "detail": "OP-16 assigns the ADA form to V2 and V9 in addition to V3, V4, V6, and V8, but its cited quote on page 50 ('Blood sampling for anti-TJ301 antibodies (Visits 3, 4, 6, and 8)') does not support V2 or V9 (which are specified in Table 1 on page 45, Section 6.2.3 on page 50, and Section 6.3 on page 52).",
+      "p_needs_human": null,
+      "routed": false
+     },
+     {
+      "id": "F-9",
+      "kind": "mismatch",
+      "op_id": "OP-19",
+      "change_id": "CH-26",
+      "page": 44,
+      "severity": "high",
+      "detail": "OP-17 through OP-19 create a new DIARY form and assign it only to V2, omitting all other visits where diary dispensing and/or review are required per Table 1 (p. 44: V1, V1.1, V3, V4, V5, V6, V7, and V8). Furthermore, OP-18 combines dispensing and review into a single Yes/No item, which cannot distinguish visits where both occur (V1.1\u2013V7) from visits with dispensing only (V1) or review only (V8).",
+      "p_needs_human": null,
+      "routed": false
+     },
+     {
+      "id": "F-10",
+      "kind": "missing",
+      "op_id": null,
+      "change_id": "CH-3",
+      "page": 7,
+      "severity": "high",
+      "detail": "CH-3 requires FDA-defined remission at Week 12 ('Stool frequency subscore=0, Rectal bleeding subscore=0, and Endoscopy subscore =0 or 1') as well as modified Mayo score and PGA score endpoints, but neither the existing casebook (which only has total scores MAYOTOT and PMAYOTOT) nor the diff captures the Stool frequency subscore or Rectal bleeding subscore.",
+      "p_needs_human": null,
+      "routed": false
+     },
+     {
+      "id": "F-11",
+      "kind": "uncertain",
+      "op_id": "OP-21",
+      "change_id": "CH-8",
+      "page": 49,
+      "severity": "medium",
+      "detail": "The protocol is internally inconsistent on the allowable window for screening endoscopy: Inclusion Criterion 4 (p. 34), Table 1 footnote c (p. 45), and Section 6.2.2 bullet 9 (p. 49) specify Day -35 to Day -6 (or within 35 days before Randomisation in footnote b), whereas the second paragraph on page 49 still states 'Endoscopy conducted within 2 months before Randomisation is acceptable'.",
+      "p_needs_human": null,
+      "routed": false
+     },
+     {
+      "id": "F-12",
+      "kind": "untraceable",
+      "op_id": "OP-20",
+      "change_id": "CH-17",
+      "page": 51,
+      "severity": "medium",
+      "detail": "OP-20 triggers the PK subgroup visits solely when '$V2.RAND.PKSUB = \"Yes\"' (consent to participate in PK substudy), whereas Section 6.2.5 (p. 51) and Section 4.2.2 (p. 37) state that only 24 patients in Mainland China electronically assigned/randomised to the PK subgroup enter the PK subgroup, and the cited quote on page 51 does not mention consent or randomisation.",
+      "p_needs_human": null,
+      "routed": false
+     },
+     {
+      "id": "F-13",
+      "kind": "untraceable",
+      "op_id": "OP-22",
+      "change_id": null,
+      "page": null,
+      "severity": "low",
+      "detail": "OP-22 modifies rule CMP_PK_01 without citing any source_change_ids, source_page, or source_quote.",
+      "p_needs_human": null,
+      "routed": false
+     },
+     {
+      "id": "F-14",
+      "kind": "untraceable",
+      "op_id": "OP-23",
+      "change_id": null,
+      "page": null,
+      "severity": "low",
+      "detail": "OP-23 updates review plan SDV100 without citing any source_change_ids, source_page, or source_quote.",
+      "p_needs_human": null,
+      "routed": false
+     },
+     {
+      "id": "F-15",
+      "kind": "missing",
+      "op_id": null,
+      "change_id": "CH-12",
+      "page": 35,
+      "severity": "medium",
+      "detail": "CH-12 expands Exclusion Criterion 17 to exclude latent TB based on QuantiFERON-TB Gold at Screening or a T-spot test within 4 weeks of Randomisation plus chest X-ray within 12 weeks of Randomisation, but no operation adds chest X-ray capture or distinguishes TB test modality/dates beyond the single text field TB.TBRES.",
+      "p_needs_human": null,
+      "routed": false
+     }
+    ],
+    "overall_uncertainty": "I could not verify whether patient diary subscores (stool frequency and rectal bleeding) or central endoscopy readings are captured in external eCOA/central-lab systems rather than the EDC casebook, nor could I verify the exact expression syntax semantics of `days_between` and `$V2.DATE` in rule CMP_ENDO_01.",
+    "model": "gemini-4-carbon",
+    "scorer": "gemini-decision-1",
+    "fixture": false
+   },
+   "B": {
+    "findings": [
+     {
+      "id": "F-1",
+      "kind": "missing",
+      "op_id": null,
+      "change_id": "CH-17",
+      "page": 44,
+      "severity": "high",
+      "detail": "CH-17 notes that dedicated PK subgroup visits V2.1 (Day 2), V2.2 (Day 6 \u00b11), V2.3 (Day 10 \u00b11), V7.1 (Day 72), V7.2 (Day 76), V7.3 (Day 80 \u00b11), and V8.1 (Day 90 \u00b12) are missing from the EDC build, and no operation adds these events or schedules the PK form at them. Furthermore, the 480 h (Day 90 / V8.1) PK timepoint from page 51 is missing from the PKTPT codelist.",
+      "p_needs_human": 0.45617077232788805,
+      "routed": false
+     },
+     {
+      "id": "F-2",
+      "kind": "mismatch",
+      "op_id": "OP-10",
+      "change_id": "CH-17",
+      "page": 51,
+      "severity": "high",
+      "detail": "OP-10 restricts only the 48 h, 144 h, and 240 h PK samples on parent visits V2, V7, and V8 to PK substudy participants, whereas Section 6.2.5 and Footnote e of Table 1 (page 45) state that all PK blood sampling is for the Mainland China PK subgroup only. Additionally, logging multi-day PK visits onto parent visits V2, V7, and V8 contradicts Table 1, where V2.1\u2013V2.3, V7.1\u2013V7.3, and V8.1 are distinct scheduled visits with their own day targets and windows, and 48 h, 144 h, and 240 h do not occur at V8 (336 h).",
+      "p_needs_human": 0.8545059687795346,
+      "routed": true
+     },
+     {
+      "id": "F-3",
+      "kind": "mismatch",
+      "op_id": "OP-08",
+      "change_id": "CH-16",
+      "page": 45,
+      "severity": "high",
+      "detail": "OP-08 adds the anti-TJ301 antibodies (ADA) collection item ADAPERF to the PK form, which is collected at V2, V3, V4, V5, V6, V7, V8, and V9, even though Table 1 (page 45) and Figure 5 (page 47) specify ADA sampling only at V2, V3, V4, V6, V8, and V9 (not V5 or V7) and for all patients rather than just the PK subgroup.",
+      "p_needs_human": 0.9715034561256435,
+      "routed": true
+     },
+     {
+      "id": "F-4",
+      "kind": "missing",
+      "op_id": null,
+      "change_id": "CH-26",
+      "page": 50,
+      "severity": "high",
+      "detail": "CH-26 adds patient diary dispensing and diary review to Visit 2 (Baseline) procedures (also shown across Visits 1 through 8 in Table 1 on page 44), but neither the current casebook nor any operation in the diff includes forms or items to capture diary dispensing or diary review.",
+      "p_needs_human": 0.9661274493746809,
+      "routed": true
+     },
+     {
+      "id": "F-5",
+      "kind": "missing",
+      "op_id": null,
+      "change_id": "CH-12",
+      "page": 35,
+      "severity": "medium",
+      "detail": "CH-12 expands Exclusion Criterion 17 to require specific latent TB testing (QuantiFERON-TB Gold at Screening, or T-spot within 4 weeks of Randomisation plus chest X-ray within 12 weeks of Randomisation, also detailed on page 87), while the TB form only has a generic TBRES text item and no operation adds test method, chest X-ray, or date fields to verify the exclusion windows.",
+      "p_needs_human": 0.955063702263043,
+      "routed": true
+     },
+     {
+      "id": "F-6",
+      "kind": "uncertain",
+      "op_id": "OP-09",
+      "change_id": "CH-8",
+      "page": 49,
+      "severity": "medium",
+      "detail": "OP-09 enforces a screening endoscopy window of Day -35 to Day -6 prior to Visit 2 per Inclusion Criterion 4 (page 34) and Table 1 Footnote c (page 45), but Section 6.2.2 (page 49) still states 'Endoscopy conducted within 2 months before Randomisation is acceptable' alongside '-35 to -6 days prior to Randomisation', and Table 1 Footnote b says 'within 35 days before Randomisation'. A reviewer must confirm whether endoscopies outside Day -35 to Day -6 (such as Day -5 to -1 or up to 2 months prior) are strictly invalid or residual text errors.",
+      "p_needs_human": 0.9674119309336965,
+      "routed": true
+     },
+     {
+      "id": "F-7",
+      "kind": "untraceable",
+      "op_id": "OP-09",
+      "change_id": "CH-8",
+      "page": 34,
+      "severity": "medium",
+      "detail": "OP-09 references '$V2.DATE' and function 'days_between(ENDO.ENDODTC, $V2.DATE)' in its rule expression, neither of which appears in the existing casebook schema or rule conventions (existing rule CMP_PK_01 references form items like '$V2.EX.EXSTDTC'), and argument order in 'days_between' could invert the sign of the day difference.",
+      "p_needs_human": 0.8866030754683203,
+      "routed": true
+     }
+    ],
+    "overall_uncertainty": "Because the current casebook appears to be an abbreviated subset omitting forms such as physical examination/vital signs (relevant to CH-19) and patient diary subscore logs, I could not verify whether omitted protocol assessments are handled in external systems (e.g., ePRO or central lab transfers) or missing from the EDC build, nor could I verify the exact expression syntax engine for 'days_between' and '$V2.DATE'.",
+    "model": "gemini-4-carbon",
+    "scorer": "gemini-decision-1",
+    "fixture": false
+   },
+   "C": {
+    "findings": [
+     {
+      "id": "F-1",
+      "kind": "untraceable",
+      "op_id": "OP-01",
+      "change_id": "CH-17",
+      "page": 51,
+      "severity": "low",
+      "detail": "OP-01 through OP-07 cite page 51 and quote a sentence that only lists the PK visit numbers, whereas the visit days, group assignments, and visit windows set in these operations are only found in Table 1 on page 44.",
+      "p_needs_human": 0.9642151747400626,
+      "routed": true
+     },
+     {
+      "id": "F-2",
+      "kind": "mismatch",
+      "op_id": "OP-05",
+      "change_id": "CH-17",
+      "page": 44,
+      "severity": "medium",
+      "detail": "OP-05 sets a visit window of +/- 1 day for Visit 7.2 (Day 76), which is blank in Table 1 on page 44 (though page 51 allows a +/- 24 hour PK sampling window at 144 h post-dose).",
+      "p_needs_human": 0.9712597228546781,
+      "routed": true
+     },
+     {
+      "id": "F-3",
+      "kind": "mismatch",
+      "op_id": "OP-07",
+      "change_id": "CH-17",
+      "page": 44,
+      "severity": "high",
+      "detail": "OP-07 creates Visit 8.1 at Day 91 labeled 'PK 504h post V7', contradicting Table 1 (page 44) and Section 6.2.5 (page 51) which schedule Visit 8.1 on Day 90 for the 480 h post-6th-dose PK sample.",
+      "p_needs_human": 0.9576534979210541,
+      "routed": true
+     },
+     {
+      "id": "F-4",
+      "kind": "mismatch",
+      "op_id": "OP-08",
+      "change_id": "CH-17",
+      "page": 51,
+      "severity": "high",
+      "detail": "OP-08 adds '504 h' to the PKTPT codelist instead of the protocol-specified '480 h' (Day 90) post-6th-dose timepoint, and cites a quote from page 27 that only covers 1st-dose timepoints.",
+      "p_needs_human": 0.9519225807788808,
+      "routed": true
+     },
+     {
+      "id": "F-5",
+      "kind": "mismatch",
+      "op_id": "OP-15",
+      "change_id": "CH-19",
+      "page": 45,
+      "severity": "high",
+      "detail": "OP-15 assigns the Body Weight (VS) form to Visit 2, contradicting Table 1 (page 45-46) and Section 7.1.2 (page 55) which require physical examination/body weight only at Visits 1, 1.1, 4, 6, 8, and 9.",
+      "p_needs_human": 0.9385539459289535,
+      "routed": true
+     },
+     {
+      "id": "F-6",
+      "kind": "missing",
+      "op_id": "OP-18",
+      "change_id": "CH-26",
+      "page": 44,
+      "severity": "high",
+      "detail": "OP-18 assigns the new DIARY form only to Visit 2, leaving out Visits 1, 1.1, 3, 4, 5, 6, 7, and 8 where diary dispensing and/or review are also required per Table 1 (page 44), and OP-17 combines dispensing and review into one Y/N item even though V1 only dispenses and V8 only reviews.",
+      "p_needs_human": 0.8844758682832733,
+      "routed": true
+     },
+     {
+      "id": "F-7",
+      "kind": "uncertain",
+      "op_id": "OP-20",
+      "change_id": "CH-8",
+      "page": 49,
+      "severity": "medium",
+      "detail": "The protocol is internally inconsistent on the allowable window for screening endoscopy before Randomisation: Inclusion Criterion 4 (page 34), Table 1 footnote c (page 45), and Section 6.2.2 bullet 9 (page 49) specify Day -35 to Day -6 (or within 35 days), whereas Section 6.2.2 paragraph 3 (page 49) states 'within 2 months before Randomisation is acceptable'.",
+      "p_needs_human": 0.7050169077807421,
+      "routed": true
+     },
+     {
+      "id": "F-8",
+      "kind": "mismatch",
+      "op_id": "OP-21",
+      "change_id": "CH-17",
+      "page": 45,
+      "severity": "medium",
+      "detail": "OP-21 restricts its PK substudy consent check to the dedicated PK visits (V2.1-V2.3, V7.1-V7.3, V8.1), whereas Table 1 footnote e (page 45) states that PK blood sampling as a whole (including at V2-V9) is 'For Mainland China PK subgroup only', though secondary endpoints on page 25 mention peak and trough TJ301 serum concentrations.",
+      "p_needs_human": 0.7912500365286321,
+      "routed": true
+     },
+     {
+      "id": "F-9",
+      "kind": "mismatch",
+      "op_id": "OP-22",
+      "change_id": "CH-5",
+      "page": 51,
+      "severity": "high",
+      "detail": "OP-22 checks a +/- 2 hour window around 48 hours post-dose at V2.1 and cites page 27 (which contains no window), contradicting Section 6.2.5 on page 51 which specifies 'the time window of 48 h post dosing is theoretical timepoint +/- 1 hour'.",
+      "p_needs_human": 0.9767234133697371,
+      "routed": true
+     },
+     {
+      "id": "F-10",
+      "kind": "untraceable",
+      "op_id": "OP-24",
+      "change_id": null,
+      "page": null,
+      "severity": "low",
+      "detail": "OP-24 updates the SDV100 review plan without citing any protocol page, quote, or source change ID.",
+      "p_needs_human": 0.9724902101131848,
+      "routed": true
+     },
+     {
+      "id": "F-11",
+      "kind": "missing",
+      "op_id": null,
+      "change_id": "CH-3",
+      "page": 53,
+      "severity": "high",
+      "detail": "CH-3 adds secondary endpoints requiring individual Mayo subscores (Stool frequency, Rectal bleeding, Endoscopy, and PGA) to evaluate modified Mayo score, PGA change at Weeks 4-12, and FDA-defined remission, yet MAYO and PMAYO only capture total scores (MAYOTOT, PMAYOTOT) and no operation adds the subscore items required by Section 7.1.1 (page 53).",
+      "p_needs_human": 0.8268387601050834,
+      "routed": true
+     },
+     {
+      "id": "F-12",
+      "kind": "missing",
+      "op_id": null,
+      "change_id": "CH-12",
+      "page": 35,
+      "severity": "medium",
+      "detail": "CH-12 expands Exclusion Criterion 17 to define latent TB via QuantiFERON-TB Gold or T-spot test within 4 weeks plus chest X-ray within 12 weeks of Randomisation, which may require structured TB test type, date, and chest X-ray fields beyond the single free-text TBRES item on the TB form.",
+      "p_needs_human": 0.9547984569264336,
+      "routed": true
+     }
+    ],
+    "overall_uncertainty": "Without the EDC platform's built-in expression library and ePRO integration specifications, I could not verify the exact argument order of days_between/hours_between in rules or whether patient diary subscores are imported externally rather than entered on eCRF forms.",
+    "model": "gemini-4-carbon",
+    "scorer": "gemini-decision-1",
+    "fixture": false
+   }
+  }
+ },
+ "pipeline": {
+  "protocol_diff": {
+   "detail": "26 changes found, 11 affect the build",
+   "calls": 1,
+   "seconds": 65.43,
+   "cost_usd": 0.44688
+  },
+  "planner": {
+   "detail": "A: 23 operations, 4 subjects; B: 10 operations, 4 subjects; C: 24 operations, 4 subjects",
+   "calls": 4,
+   "seconds": 192.08,
+   "cost_usd": 0.27595
+  },
+  "auditor": {
+   "detail": "A: 15 findings; B: 7 findings; C: 12 findings",
+   "calls": 3,
+   "seconds": 98.11,
+   "cost_usd": 0.72659
+  },
+  "audit_scoring": {
+   "detail": "A: 7 need a person; B: 6 need a person; C: 12 need a person",
+   "calls": 3,
+   "seconds": 1.05,
+   "cost_usd": 0.00147
+  },
+  "rule_engine": {
+   "detail": "26 of 26 quotes found in the PDF",
+   "calls": 0,
+   "seconds": 0.0,
+   "cost_usd": 0.0
+  }
+ }
+}

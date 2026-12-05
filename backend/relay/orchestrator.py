@@ -17,7 +17,7 @@ import uuid
 from datetime import datetime
 from pathlib import Path
 
-from . import agents, billing, casebook, config, fixtures, llm, pdfutil, rules, seed
+from . import agents, casebook, config, fixtures, llm, pdfutil, rules, schedule_impact, seed
 from .ledger import Ledger, record_hash
 from .signatures import MEANINGS, Signer
 from .state import Flow, TransitionError
@@ -25,9 +25,9 @@ from .state import Flow, TransitionError
 RULE_ENGINE = "rule-engine"
 MAX_QUESTIONS = 2   # audit findings asked aloud per build; the rest are listed, never dropped silently
 PAGES = {
-    "sponsor": ["amendment", "schedule", "events", "forms", "codelists", "rules", "review", "tests", "compare", "billing", "protocol", "record", "audit"],
-    "cro": ["amendment", "schedule", "events", "forms", "codelists", "rules", "review", "tests", "compare", "versions", "deployment", "rollout", "billing", "record", "audit"],
-    "site": ["changes", "transition", "billing", "record", "audit"],
+    "sponsor": ["amendment", "schedule", "events", "forms", "codelists", "rules", "review", "tests", "compare", "candidates", "protocol", "record", "audit"],
+    "cro": ["amendment", "schedule", "events", "forms", "codelists", "rules", "review", "tests", "compare", "versions", "deployment", "rollout", "candidates", "record", "audit"],
+    "site": ["changes", "transition", "record", "audit"],
 }
 
 
@@ -74,7 +74,6 @@ class Store:
         self.deploy = {"production": None, "sites": {}}
         self.plans: dict[str, dict] = {}
         self.signed_record: dict | None = None
-        self.billing_checks: dict = {}   # option -> line id -> role -> who checked it and when
         self.costs: list[dict] = []
         self.pipeline = {j: {"status": "idle", "detail": "", "runs": 0, "calls": 0, "seconds": 0.0, "cost_usd": 0.0, "last_seq": None} for j, _, _ in STAGES}
         self.ledger.append(actor_type="rule", actor_id="system", role="system", action="study_seeded", record=self.study["num"],
@@ -385,8 +384,8 @@ class Agent:
             self.running.set()
             await self.dot("acting", "Continuing.")
             return
-        if intent == "show_invoice":
-            return await self.show_invoice()
+        if intent == "show_schedule":
+            return await self.show_schedule()
         if intent == "run_audit":
             return self.start(self.quick_audit()) if not (self.task and not self.task.done()) else await self.say("I will run the audit when this step is finished.")
         if intent == "explain":
@@ -447,19 +446,22 @@ class Agent:
         await self.send({"type": "open_sign", "meaning": MEANINGS[self.role], "record_id": rid, "record_type": rtype,
                          "record_hash": record_hash(rec), "user_id": self.user_id, "name": self.user["name"]})
 
-    async def show_invoice(self):
-        """Open the Invoice Impact page and say what drives the cost. Read from the fixed-rule calculation."""
-        bill = billing.impact(self.store, self.role, self.site_id)
-        if not bill:
-            return await self.dot("waiting", "There is no invoice impact yet. It is calculated once the amendment is planned.")
-        await self.act("navigate", {"page": "billing"})
-        top = next((c for c in bill["causes"] if c["label"] != "Amendment set-up"), None)
-        line = f"This {'build' if bill['open'] else 'design'} adds ${bill['total']:,.0f} across {len(bill['docs'])} contract document{'s' if len(bill['docs']) != 1 else ''}."
+    async def show_schedule(self):
+        """Open the schedule and say which protocol change moves it. Read from the fixed-rule comparison."""
+        st, a = self.store, self.store.amendment
+        v = schedule_impact.view(st)
+        if not v:
+            return await self.dot("waiting", "There is no schedule change yet. It is worked out once the amendment is planned.")
+        if self.role == "site":
+            await self.act("navigate", {"page": "changes"})
+        else:
+            await self.act("navigate", {"page": "candidates" if not a["chosen"] or self.flow.state == "gate_option" else "schedule"})
+        ids = [a["chosen"]] if a["chosen"] else [o["id"] for o in a["options"] if o["id"] in v["options"]]
+        line = schedule_impact.spoken(v, ids) or "None of the protocol changes moves the visit schedule."
+        top = next((d for d in v["drivers"] if d["id"] in line), None)
         if top:
-            line += f" The largest driver is {top['label'].split(':')[0].lower()}, ${top['amount']:,.0f}."
-        if bill["open"] and bill["todo"]:
-            line += f" {len(bill['todo'])} line{'s are' if len(bill['todo']) != 1 else ' is'} yours to check."
-        self.log("invoice_impact_viewed", after={"total_usd": bill["total"], "basis": bill["basis"]})
+            self.focus = {"why": top["summary"], "page": top["page"], "quote": top["quote"]}
+        self.log("schedule_change_viewed", after={oid: v["options"][oid]["counts"] for oid in ids})
         await self.dot("waiting", line)
         await self.say(line)
 
@@ -713,7 +715,7 @@ class Agent:
         routed = [f for f in findings if f["routed"]]
         await self.proof(f"Option {oid} audited: {len(findings)} finding{'s' if len(findings) != 1 else ''}, {len(routed)} need a person", kind="ai",
                          actor="auditor", action="audit", model_out=r, record=f"OPT-{oid}", after=[{k: f[k] for k in ("id", "kind", "op_id", "severity", "p_needs_human")} for f in findings],
-                         check={"label": "Findings scored by Decision 1", "ok": True, "by": sc.get("model")}, detail="; ".join(f["detail"] for f in routed)[:400] or None)
+                         check={"label": "Findings scored for human review", "ok": True, "by": sc.get("model")}, detail="; ".join(f["detail"] for f in routed)[:400] or None)
 
     async def present_options(self, lead: str | None = None):
         a = self.store.amendment
@@ -722,7 +724,8 @@ class Agent:
         ids = ", ".join(o["id"] for o in a["options"])
         await self.dot("waiting", f"Choose a design: {ids}. I recommend {rec['id']}.")
         await self.send({"type": "gate", "kind": "option"})
-        await self.say(f"{lead + ' ' if lead else ''}{rec['tradeoff']} I recommend option {rec['id']}. Which one do you want?")
+        moves = "" if lead else schedule_impact.spoken(schedule_impact.view(self.store), [o["id"] for o in a["options"] if o["id"] in a["builds"]])
+        await self.say(f"{lead + ' ' if lead else ''}{moves + ' ' if moves else ''}{rec['tradeoff']} I recommend option {rec['id']}. Which one do you want?")
 
     # ---------------------------------------------------------------- sponsor: choose, build, verify
     async def choose(self, oid: str):
@@ -829,12 +832,11 @@ class Agent:
         await self.proof(f"{tests['passed']} of {tests['total']} synthetic subjects pass on the built casebook", kind="rule", actor=RULE_ENGINE,
                          action="tests_run", after={"passed": tests["passed"], "total": tests["total"], "rules_fired": tests["rules_fired"]},
                          check={"label": f"{tests['passed']}/{tests['total']} pass", "ok": tests["passed"] == tests["total"], "by": RULE_ENGINE})
-        bill = billing.impact(st, self.role)
-        if bill and same:
-            await self.proof(f"Invoice impact recalculated: ${bill['total']:,.0f} across {len(bill['docs'])} contract documents", kind="rule", actor=RULE_ENGINE,
-                             action="invoice_impact", record=f"OPT-{a['chosen']}", after={d["id"]: d["total"] for d in bill["docs"]},
-                             check={"label": f"{len(bill['lines'])} lines routed to their checkers", "ok": True, "by": RULE_ENGINE},
-                             detail="Site budgets, the CRO change order and the lab work order change with this build.")
+        sched = schedule_impact.candidate(st.v1, build["ops"], a["changes"])["counts"]
+        if same:
+            await self.proof(f"Schedule after the build: {sched['events_after']} visits ({sched['visits_added']} new), {sched['cells_added']} new form collections", kind="rule",
+                             actor=RULE_ENGINE, action="schedule_change", record=f"OPT-{a['chosen']}", after=sched,
+                             check={"label": "Every schedule change cites a protocol change", "ok": True, "by": RULE_ENGINE})
         chain = st.ledger.verify()
         passed = same and tests["total"] > 0 and tests["passed"] == tests["total"] and chain["ok"]
         self.fire("verify_passed" if passed else "verify_failed")

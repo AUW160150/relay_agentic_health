@@ -12,7 +12,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import agents, billing, casebook, config, llm, pdfutil, rules, seed
+from . import agents, casebook, config, llm, pdfutil, rules, schedule_impact, seed
 from .orchestrator import PAGES, Agent, Store, _nav_model
 from .signatures import MEANINGS, SignatureError, check_password, manifestation
 
@@ -159,7 +159,7 @@ def snapshot(authorization: str | None = Header(None)):
         "question": ({"text": ag.question["text"], "finding": ag.question["finding"], "yes": "Keep it", "no": "Drop it" if ag.question["can_drop"] else "Stop"} if ag.question else None),
         "costs": {"total_usd": round(sum(c["cost_usd"] for c in st.costs), 4), "calls": len(st.costs)},
         "nav_stats": ag.nav_stats,
-        "billing": billing.impact(st, ag.role, ag.site_id),
+        "schedule_options": schedule_impact.view(st),
     }
     if ag.role == "site":
         site = st.site(ag.site_id)
@@ -294,22 +294,6 @@ async def transition_calculate(authorization: str | None = Header(None)):
     return st.plans[ag.site_id]
 
 
-class Lines(BaseModel):
-    line_ids: list[str]
-
-
-@app.post("/api/billing/check")
-async def billing_check(body: Lines, authorization: str | None = Header(None)):
-    """A person confirms the invoice lines that are theirs to check. Who that is depends on the party."""
-    ag = auth(authorization)
-    try:
-        done = billing.check(hub.store, ag.role, ag.site_id, ag.user_id, ag.user["name"], body.line_ids)
-    except ValueError as e:
-        raise HTTPException(409, str(e))
-    await hub.broadcast({"type": "changed"})
-    return {"ok": True, "checked": done}
-
-
 def _log_ui(ag: Agent, action: str, record: str, before, after):
     goal = ag.current_goal
     hub.store.ledger.append(actor_type="ai" if goal else "person", actor_id="navigator" if goal else ag.user_id, role=ag.role, action=action,
@@ -345,7 +329,7 @@ async def sign(body: Sign, authorization: str | None = Header(None)):
 def live_token(authorization: str | None = Header(None)):
     auth(authorization)
     if agents.fixture_mode() or not config.api_key():
-        raise HTTPException(503, "Voice needs GEMINI_API_KEY and live mode.")
+        raise HTTPException(503, "Voice needs an API key on the server and live mode.")
     try:
         return llm.mint_live_token()
     except Exception as e:

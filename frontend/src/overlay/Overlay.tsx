@@ -4,8 +4,8 @@ import * as pdfjs from 'pdfjs-dist'
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 import { api, decide, get, refresh, set, useStore, utter, Proof } from '../store'
 import { hush, startVoice, stopVoice } from '../voice'
-import { Kind, Signature } from '../edc/Shared'
-import { usd } from '../edc/Billing'
+import { Kind, PageLink, Signature } from '../edc/Shared'
+import { schedLine } from '../edc/Candidates'
 
 pdfjs.GlobalWorkerOptions.workerSrc = workerUrl
 
@@ -49,10 +49,10 @@ export function NextSteps() {
   const snap = useStore(s => s.snap)
   const d = useStore(s => s.dot)
   const q = useStore(s => s.question)
-  if (!snap.billing || q || d.state !== 'waiting' || snap.flow.state === 'gate_option') return null
+  if (!snap.schedule_options || q || d.state !== 'waiting' || snap.flow.state === 'gate_option') return null
   return (
     <div className="steps" data-no-shot>
-      <button onClick={() => decide('show_invoice')}>Show the invoice impact</button>
+      <button onClick={() => decide('show_schedule')}>Show the schedule change</button>
       <button onClick={() => decide('run_audit')}>Run a quick audit</button>
     </div>
   )
@@ -87,7 +87,7 @@ export function Cursor() {
 function ProofCard({ p }: { p: Proof }) {
   return (
     <div className={`pf ${p.kind}`}>
-      <div className="hd"><Kind k={p.kind} fixture={p.fixture} /><span className="muted">{p.kind === 'ai' ? p.model : p.actor}</span></div>
+      <div className="hd"><Kind k={p.kind} fixture={p.fixture} /><span className="muted">{p.actor}</span></div>
       <div className="t">{p.title}</div>
       {p.detail && <div className="d">{p.detail}</div>}
       <div className="meta">
@@ -99,7 +99,10 @@ function ProofCard({ p }: { p: Proof }) {
   )
 }
 
-/** Bottom right: which model is doing what, stage by stage. */
+// Model IDs are never shown. The chip beside a stage only says when it is not a model at all.
+const MODE_NOTE = /^(fixed code|scripted|off in demo|fixture)/
+
+/** Bottom right: which stage is doing what. */
 export function ModelsPanel() {
   const pipeline = useStore(s => s.pipeline)
   const voice = useStore(s => s.voice)
@@ -121,7 +124,7 @@ export function ModelsPanel() {
           <li key={r.job} className={r.status} title={r.what}>
             <span className="st" aria-label={r.status}>{r.status === 'running' ? <i className="spinner" /> : r.status === 'done' ? '✓' : r.status === 'failed' ? '!' : ''}</span>
             <div>
-              <div className="row1"><b>{r.label}</b><code>{r.model}</code></div>
+              <div className="row1"><b>{r.label}</b>{MODE_NOTE.test(r.model) && <code>{r.model}</code>}</div>
               <div className="row2">{r.detail || r.what}</div>
               {(r.calls > 0 || r.last_seq) && <div className="row3 mono">{r.calls > 0 && <>{r.calls} call{r.calls !== 1 && 's'} · {r.seconds.toFixed(1)} s{r.cost_usd > 0 && <> · ${r.cost_usd.toFixed(3)}</>}</>}{r.last_seq && <>{r.calls > 0 && ' · '}ledger #{r.last_seq}</>}</div>}
             </div>
@@ -161,7 +164,8 @@ export function GatePanel() {
   const st = snap.flow.state
   const mine = snap.flow.owner === snap.user.role
   const a = snap.amendment
-  const bill = snap.billing?.by_option
+  const so = snap.schedule_options
+  const mover = so?.drivers.length ? [...so.drivers].sort((x: any, y: any) => Math.max(...Object.values(y.by_option).map((v: any) => v.schedule.length)) - Math.max(...Object.values(x.by_option).map((v: any) => v.schedule.length)))[0] : null
   if (q) return (
     <div className="gatepanel" role="group" aria-label="The agent is asking" data-no-shot>
       <h3>{q.text}</h3>
@@ -177,18 +181,19 @@ export function GatePanel() {
   if (st === 'gate_option') return (
     <div className="gatepanel" role="group" aria-label="Choose a design option" data-no-shot>
       <h3>Choose a design</h3>
+      {so && <p className="gp-note">{mover ? <>The schedule moves because of {mover.id} (<PageLink page={mover.page} quote={mover.quote} />). </> : 'No protocol change moves the visit schedule. '}<a onClick={() => set({ canvas: true, page: 'candidates' })}>Compare the schedules</a></p>}
       <div className="opts">{a.options.map((o: any) => (
         <button key={o.id} className={`opt ${o.recommended ? 'rec' : ''}`} onClick={() => decide('choose_option', o.id)}>
           <b>Option {o.id}</b> {o.recommended && <span className="pill blue">Recommended</span>}
           <p>{o.tradeoff}</p>
-          <div className="pc">{bill?.[o.id] && <span><b>{usd(bill[o.id].total)}</b> invoice impact</span>}{a.audits[o.id] && <span>{a.audits[o.id].findings.filter((f: any) => f.routed).length} audit findings for you</span>}</div>
+          <div className="pc">{so?.options[o.id] && <span><b>{schedLine(so.options[o.id].counts)}</b></span>}{a.audits[o.id] && <span>{a.audits[o.id].findings.filter((f: any) => f.routed).length} audit findings for you</span>}</div>
         </button>))}</div>
     </div>
   )
   if (st === 'gate_approve') return (
     <div className="gatepanel" role="group" aria-label="Approve the build" data-no-shot>
       <h3>Approve this build for signature?</h3>
-      {snap.billing && <p className="gp-note">It adds {usd(snap.billing.total)} across {snap.billing.docs.length} contract documents. <a onClick={() => set({ canvas: true, page: 'billing' })}>See the invoice impact</a></p>}
+      {so?.options[a.chosen] && <p className="gp-note">Schedule: {schedLine(so.options[a.chosen].counts)}. <a onClick={() => set({ canvas: true, page: 'schedule' })}>See the schedule</a></p>}
       <div className="bar" style={{ margin: 0 }}>
         <button className="btn ok" onClick={() => decide('approve')}>Approve</button>
         <button className="btn" onClick={() => decide('reject')}>Reject</button>

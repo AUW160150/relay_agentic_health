@@ -1,0 +1,12 @@
+.git
+.env
+**/node_modules
+frontend/dist
+backend/.venv
+**/__pycache__
+data
+reference
+replays
+eval
+docs
+judi-health-dataset

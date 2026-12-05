@@ -134,8 +134,9 @@ async def sponsor_to_approval(hub, option=None):
     await ui.until(ui.gate("option"))
     assert hub.store.flow.state == "gate_option"
     # while the protocol was read, the agent did one small task in the RELAY environment
-    assert [x["args"]["label"] for x in ui.env_actions if x["name"] == "click"] == ["1 Sponsor", "Schedule"]
-    assert any(m["type"] == "env" and m["show"] for m in ui.msgs)
+    if (config.ROOT / "reference" / "index.html").exists():   # the environment tour only runs when reference/ is checked out (it is not in the repo)
+        assert [x["args"]["label"] for x in ui.env_actions if x["name"] == "click"] == ["1 Sponsor", "Schedule"]
+        assert any(m["type"] == "env" and m["show"] for m in ui.msgs)
     await ui.agent.on_utterance(f"go with option {option}" if option else "go ahead", typed=True)
     return ui
 

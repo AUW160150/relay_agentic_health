@@ -5,13 +5,13 @@ import { api, get, logout, set, useStore } from '../store'
 export const PAGE_LABEL: Record<string, string> = {
   amendment: 'Amendment', schedule: 'Schedule', events: 'Events', forms: 'Forms', codelists: 'Codelists', rules: 'Rules',
   review: 'Review Plans', tests: 'Test Subjects', compare: 'Change Report', protocol: 'Protocol', record: 'AI Record', audit: 'Audit Trail',
-  versions: 'Casebook Versions', deployment: 'Deployment', rollout: 'Site Rollout', changes: 'What Changes', transition: 'Transition Plan', billing: 'Invoice Impact',
+  versions: 'Casebook Versions', deployment: 'Deployment', rollout: 'Site Rollout', changes: 'What Changes', transition: 'Transition Plan', candidates: 'Schedule Options',
 }
 const APP = { sponsor: 'Sponsor · Study design', cro: 'CRO · Build and deployment', site: 'Site workspace' } as const
 const GROUPS: Record<string, [string, string[]][]> = {
-  sponsor: [['Amendment', ['amendment', 'compare', 'billing', 'record']], ['Casebook', ['schedule', 'events', 'forms', 'codelists', 'rules', 'review']], ['Validation', ['tests', 'protocol', 'audit']]],
-  cro: [['Amendment', ['amendment', 'compare', 'billing']], ['Casebook', ['schedule', 'events', 'forms', 'codelists', 'rules', 'review', 'tests']], ['Deployment', ['versions', 'deployment', 'rollout']], ['Trust', ['record', 'audit']]],
-  site: [['Your site', ['changes', 'transition', 'billing']], ['Trust', ['record', 'audit']]],
+  sponsor: [['Amendment', ['amendment', 'candidates', 'compare', 'record']], ['Casebook', ['schedule', 'events', 'forms', 'codelists', 'rules', 'review']], ['Validation', ['tests', 'protocol', 'audit']]],
+  cro: [['Amendment', ['amendment', 'candidates', 'compare']], ['Casebook', ['schedule', 'events', 'forms', 'codelists', 'rules', 'review', 'tests']], ['Deployment', ['versions', 'deployment', 'rollout']], ['Trust', ['record', 'audit']]],
+  site: [['Your site', ['changes', 'transition']], ['Trust', ['record', 'audit']]],
 }
 
 /** RELAY mark: a teal tile with the baton tick, then the name. */
@@ -30,7 +30,7 @@ function count(snap: any, p: string): string {
     amendment: snap.amendment.changes.filter((c: any) => c.affects_edc).length || undefined, record: snap.record.length || undefined,
     compare: snap.compare.length || undefined, review: cb.review_plans.length, events: cb.events.length, forms: cb.forms.length,
     codelists: Object.keys(cb.codelists).length, rules: cb.rules.length, tests: snap.amendment.tests?.total,
-    billing: snap.billing?.todo.length || undefined,
+    candidates: snap.schedule_options ? Object.keys(snap.schedule_options.options).length : undefined,
   }
   return n[p] != null ? ` (${n[p]})` : ''
 }
@@ -205,7 +205,7 @@ export function Audit() {
         <tbody>{rows.slice(0, 400).map((e: any) => (
           <tr key={e.seq}>
             <td>{e.seq}</td><td className="nw">{e.ts.slice(11, 23)}</td>
-            <td><Kind k={e.actor_type} fixture={!!e.model?.startsWith('fixture')} /><div>{e.actor_id}</div>{e.model && <div className="muted mono">{e.model}</div>}</td>
+            <td><Kind k={e.actor_type} fixture={!!e.model?.startsWith('fixture')} /><div>{e.actor_id}</div></td>
             <td>{e.action}</td><td>{e.record}</td>
             <td className="det">{e.reason}{e.after != null && <div className="muted mono">{JSON.stringify(e.after).slice(0, 160)}</div>}</td>
             <td>{e.source?.page ? <PageLink page={e.source.page} quote={e.source.quote} /> : ''}</td>

@@ -261,11 +261,19 @@ References are `$EVENT.FORM.ITEM` (absolute) or `FORM.ITEM` (the form at the eve
 
 **The casebook** ([`backend/relay/casebook.py`](backend/relay/casebook.py)) is the EDC build: event groups, events, forms, items, schedule, codelists, rules and review plans. A casebook diff is a list of flat typed operations: `add_event_group`, `add_event`, `set_event_window`, `add_form`, `add_item`, `assign_form`, `add_codelist_entries`, `add_rule`, `modify_rule`, `update_review_plan`.
 
-## Invoice impact
+## Schedule options
 
-A change to the casebook is also a change to what gets billed. [`backend/relay/billing.py`](backend/relay/billing.py) derives the lines by fixed rules (no model) from the casebook diff and the enrolled participants: each site's per-visit budget, the CRO's change order and the central lab's work order. Every role has an **Invoice Impact** page, and the design gate shows the cost of each option next to its audit findings.
+The design candidates differ most in what they do to the visit schedule. [`backend/relay/schedule_impact.py`](backend/relay/schedule_impact.py) works that out by fixed rules (no model): it applies each candidate's operations to casebook v1 one at a time, records every new visit, changed window and new form collection, and attributes it to the protocol change the operation cites, with page and quote. The Schedule Options page shows the protocol changes that move the schedule, the candidates side by side on one study-day axis, and the full schedule grid for the one being previewed; every new column and tick opens the protocol page behind it.
 
-Who checks a line depends on the party. A site confirms the counts on its own budget and sees nothing else; the CRO verifies every line against contract rates; the sponsor approves the money. Each check is a ledger entry by the signed-in person. Quantities are computed; the rate card is synthetic.
+The sponsor chooses a candidate there or at the design gate. From that moment the Schedule page shows the chosen schedule as planned, for the sponsor and the CRO, until the CRO's build replaces it with the real casebook. After rollout each site's What Changes page lists its new visits with the same protocol source.
+
+## Hosting
+
+The repository has a `Dockerfile` and a Render blueprint (`render.yaml`): one web service that builds the UI, then serves the API, the websocket and the UI from the same origin. It starts in demo mode, which needs no key. To turn the voice on in the hosted demo, set `GEMINI_API_KEY` on the service; reading, planning and audit still come from the cached run. Set `RELAY_MODE=live` only if every visitor should be able to make real model calls on that key.
+
+```bash
+docker build -t relay . && docker run -p 8017:8017 relay     # http://127.0.0.1:8017
+```
 
 ## Human in the loop
 

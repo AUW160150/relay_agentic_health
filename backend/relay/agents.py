@@ -112,14 +112,14 @@ PLANNER_SYSTEM = """You are an EDC study builder. You turn protocol changes into
 You only change what the protocol changes require. Reuse existing forms, items and codelists
 whenever they already hold the data. Every operation cites the protocol change it comes from."""
 
-OPTIONS_PROMPT = """Propose between two and four genuinely different ways to build these protocol changes
-into the casebook (for example: separate scheduled events, a repeating form on existing visits,
-an unscheduled repeating event). Label them A, B, C, D. Mark exactly one as recommended.
+OPTIONS_PROMPT = """Propose three or four genuinely different ways to build these protocol changes
+into the casebook. The person choosing compares what each one does to the visit schedule, so make
+the candidates differ there first (for example: separate scheduled events, a repeating form on
+existing visits, an unscheduled repeating event). Label them A, B, C, D. Mark exactly one as recommended.
 
 For each: a short name, a one-sentence summary, pros, cons, and `tradeoff`: exactly two short
 sentences for reading aloud that state what this option gains and what it costs.
-If only one design is sensible, still give a second, simpler one and say why it is weaker.
-Two or three options is usually right."""
+If only one design is sensible, still give simpler alternatives and say why each is weaker."""
 
 BUILD_PROMPT = """Write the casebook diff for option {opt} as a list of operations, then synthetic test
 subjects that exercise every rule and every visit window you add.
@@ -343,7 +343,7 @@ INTENTS = {
     "resume": "Asks the assistant to continue or carry on after a pause.",
     "deploy": "Asks to deploy the casebook or roll it out to sites.",
     "open_transition": "Asks to open or show the transition plan for enrolled participants.",
-    "show_invoice": "Asks what the change costs, or to see the invoice, budget or billing impact.",
+    "show_schedule": "Asks what changes in the visit schedule, which protocol change causes it, or to see or compare the schedule.",
     "run_audit": "Asks for an audit, to check the audit trail, or to verify the chain.",
     "other": "Anything else.",
 }
@@ -355,7 +355,7 @@ async def utterance_gate(transcript: str, audio_b64: str | None, task_context: s
     if fixture_mode() or config.demo():   # demo mode makes no model calls: route by keyword
         t = transcript.lower()
         intent = next((k for k, kws in {
-            "show_invoice": ["invoice", "cost", "budget", "bill", "money"], "run_audit": ["audit", "verify the chain", "chain"],
+            "show_schedule": ["schedule", "visits", "calendar", "compare"], "run_audit": ["audit", "verify the chain", "chain"],
             "open_amendment": ["open"], "show_source": ["source", "show me"], "explain": ["why", "explain"],
             "choose_option": ["option"], "sign": ["sign"], "approve": ["approve", "go ahead", "do it", "yes", "keep", "update", "came in", "amendment", "new protocol", "start", "read", "next", "proceed"], "reject": ["reject", "drop", "no "],
             "undo": ["back", "undo"], "stop": ["stop", "wait"], "resume": ["continue", "carry on"], "deploy": ["deploy", "roll"],

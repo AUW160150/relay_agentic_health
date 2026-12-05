@@ -82,6 +82,9 @@ export function Changes() {
   const old = new Set(snap.v1.events.map((e: any) => e.id))
   const added = snap.has_v2 ? snap.casebook.events.filter((e: any) => !old.has(e.id)) : []
   const dyn = snap.has_v2 ? snap.casebook.rules.filter((r: any) => r.type === 'dynamic' && !snap.v1.rules.some((x: any) => x.id === r.id)) : []
+  const so = snap.schedule_options
+  const src = (so?.chosen && so.options[so.chosen]?.event_source) || {}
+  const why = (id: string) => (snap.amendment.changes as any[]).find(c => c.id === src[id]?.change_id)
   return (
     <>
       <PH title="What Changes at Your Site" sub={`${snap.site.id} · ${snap.site.name} · protocol Ver. 1.1`} />
@@ -90,10 +93,11 @@ export function Changes() {
         <div className="note green"><b>Casebook version 2 is live</b> at your site since {snap.site.deployed.on}.</div>
         {snap.amendment.summary && <p>{snap.amendment.summary}</p>}
         <div className="card"><h2>New visits</h2>
-          <table className="v"><thead><tr><th>Visit</th><th>Study day</th><th>Window (days)</th><th>Forms</th><th>Who gets it</th></tr></thead>
+          <table className="v"><thead><tr><th>Visit</th><th>Study day</th><th>Window (days)</th><th>Forms</th><th>Who gets it</th><th>Protocol change</th></tr></thead>
             <tbody>{added.map((e: any) => <tr key={e.id}><td><b>{e.label}</b></td><td>{e.day ?? 'unscheduled'}</td><td>{fmtWin(e)}</td>
               <td>{Object.entries(snap.casebook.schedule).filter(([, v]: any) => v.includes(e.id)).map(([k]) => k).join(', ')}</td>
-              <td>{e.dynamic ? dyn.filter((r: any) => r.then.events.includes(e.id)).map((r: any) => <code key={r.id}>{r.when}</code>) : 'Everyone'}</td></tr>)}</tbody></table></div>
+              <td>{e.dynamic ? dyn.filter((r: any) => r.then.events.includes(e.id)).map((r: any) => <code key={r.id}>{r.when}</code>) : 'Everyone'}</td>
+              <td>{src[e.id]?.page ? <><PageLink page={src[e.id].page} quote={src[e.id].quote} /> <span className="muted">{why(e.id)?.section}</span></> : <span className="muted">—</span>}</td></tr>)}</tbody></table></div>
         <p>Source: {[...new Set(snap.amendment.changes.filter((c: any) => c.affects_edc).map((c: any) => c.page))].map((p: any, i: number) => <span key={p}>{i > 0 && ', '}<PageLink page={p} quote={snap.amendment.changes.find((c: any) => c.page === p)?.quote} /></span>)}</p>
         <p><a onClick={() => set({ page: 'transition' })}>See what this means for participants already enrolled</a></p>
       </>}
