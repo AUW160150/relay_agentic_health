@@ -109,7 +109,7 @@ export async function login(user_id: string, password: string) {
 export function logout() {
   sessionStorage.removeItem('relay.token')
   ws?.close(); ws = null
-  set({ token: null, user: null, snap: null, canvas: false, gate: null, question: null, sign: null, pdf: null, connected: false })
+  set({ token: null, user: null, snap: null, page: '', canvas: false, gate: null, question: null, sign: null, pdf: null, connected: false })
 }
 
 export async function connect() {

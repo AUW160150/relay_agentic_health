@@ -5,13 +5,13 @@ import { api, get, logout, set, useStore } from '../store'
 export const PAGE_LABEL: Record<string, string> = {
   amendment: 'Amendment', schedule: 'Schedule', events: 'Events', forms: 'Forms', codelists: 'Codelists', rules: 'Rules',
   review: 'Review Plans', tests: 'Test Subjects', compare: 'Change Report', protocol: 'Protocol', record: 'AI Record', audit: 'Audit Trail',
-  versions: 'Casebook Versions', deployment: 'Deployment', rollout: 'Site Rollout', changes: 'What Changes', transition: 'Transition Plan',
+  versions: 'Casebook Versions', deployment: 'Deployment', rollout: 'Site Rollout', changes: 'What Changes', transition: 'Transition Plan', billing: 'Invoice Impact',
 }
-const APP = { sponsor: 'Sponsor · Study design', cro: 'CRO · Deployment', site: 'Site workspace' } as const
+const APP = { sponsor: 'Sponsor · Study design', cro: 'CRO · Build and deployment', site: 'Site workspace' } as const
 const GROUPS: Record<string, [string, string[]][]> = {
-  sponsor: [['Amendment', ['amendment', 'compare', 'record']], ['Casebook', ['schedule', 'events', 'forms', 'codelists', 'rules', 'review']], ['Validation', ['tests', 'protocol', 'audit']]],
-  cro: [['Deployment', ['versions', 'deployment', 'rollout']], ['Trust', ['record', 'audit']]],
-  site: [['Your site', ['changes', 'transition']], ['Trust', ['record', 'audit']]],
+  sponsor: [['Amendment', ['amendment', 'compare', 'billing', 'record']], ['Casebook', ['schedule', 'events', 'forms', 'codelists', 'rules', 'review']], ['Validation', ['tests', 'protocol', 'audit']]],
+  cro: [['Amendment', ['amendment', 'compare', 'billing']], ['Casebook', ['schedule', 'events', 'forms', 'codelists', 'rules', 'review', 'tests']], ['Deployment', ['versions', 'deployment', 'rollout']], ['Trust', ['record', 'audit']]],
+  site: [['Your site', ['changes', 'transition', 'billing']], ['Trust', ['record', 'audit']]],
 }
 
 /** RELAY mark: a teal tile with the baton tick, then the name. */
@@ -30,6 +30,7 @@ function count(snap: any, p: string): string {
     amendment: snap.amendment.changes.filter((c: any) => c.affects_edc).length || undefined, record: snap.record.length || undefined,
     compare: snap.compare.length || undefined, review: cb.review_plans.length, events: cb.events.length, forms: cb.forms.length,
     codelists: Object.keys(cb.codelists).length, rules: cb.rules.length, tests: snap.amendment.tests?.total,
+    billing: snap.billing?.todo.length || undefined,
   }
   return n[p] != null ? ` (${n[p]})` : ''
 }
@@ -37,19 +38,14 @@ function count(snap: any, p: string): string {
 export function Chrome({ children }: { children: ReactNode }) {
   const snap = useStore(s => s.snap)
   const page = useStore(s => s.page)
-  const u = snap.user
-  const role = u.role as 'sponsor' | 'cro' | 'site'
+  const role = snap.user.role as 'sponsor' | 'cro' | 'site'
   const locked = snap.has_v2
   const status = locked ? 'Casebook v2 · signed' : snap.compare.length ? `Casebook v2 draft · ${snap.flow.global === 'build' ? 'build in progress' : 'not signed'}` : 'Casebook v1 · in production'
   return (
     <div className="ws" style={{ minHeight: '100%' }}>
       <header className="bh-top">
-        <Brand />
         <span className="bh-crumb">{APP[role]}<i>/</i>{snap.study.num}{role === 'site' && <><i>/</i>{snap.site.id} · {snap.site.name}</>}<i>/</i><b>{PAGE_LABEL[page]}</b></span>
-        <span className="bh-right">
-          <span className={`bh-pill ${locked ? 'ok' : snap.compare.length ? 'warn' : ''}`}><i />{status}</span>
-          <span className="bh-user"><span>{u.name}<small>{u.title}</small></span><span className="avatar" aria-hidden>{u.name.split(' ').map((x: string) => x[0]).join('').slice(0, 2)}</span></span>
-        </span>
+        <span className={`bh-pill ${locked ? 'ok' : snap.compare.length ? 'warn' : ''}`}><i />{status}</span>
       </header>
       <div className="layout">
         <aside className="side" aria-label="Pages">
@@ -204,14 +200,14 @@ export function Audit() {
         <label>Made by <select value={filter} onChange={e => setFilter(e.target.value)}><option value="all">Anyone</option><option value="person">A person</option><option value="ai">The AI</option><option value="rule">A fixed rule</option></select></label>
         <span className="muted">{rows.length} entries</span>
       </div>
-      <table className="v">
+      <table className="v audit">
         <thead><tr><th>#</th><th>Time (UTC)</th><th>By</th><th>Action</th><th>Record</th><th>Detail</th><th>Source</th><th>Hash</th></tr></thead>
         <tbody>{rows.slice(0, 400).map((e: any) => (
           <tr key={e.seq}>
             <td>{e.seq}</td><td className="nw">{e.ts.slice(11, 23)}</td>
             <td><Kind k={e.actor_type} fixture={!!e.model?.startsWith('fixture')} /><div>{e.actor_id}</div>{e.model && <div className="muted mono">{e.model}</div>}</td>
             <td>{e.action}</td><td>{e.record}</td>
-            <td style={{ maxWidth: 340, wordBreak: 'break-word' }}>{e.reason}{e.after != null && <div className="muted mono">{JSON.stringify(e.after).slice(0, 160)}</div>}</td>
+            <td className="det">{e.reason}{e.after != null && <div className="muted mono">{JSON.stringify(e.after).slice(0, 160)}</div>}</td>
             <td>{e.source?.page ? <PageLink page={e.source.page} quote={e.source.quote} /> : ''}</td>
             <td className="mono muted" title={e.hash}>{e.hash.slice(0, 10)}…</td>
           </tr>

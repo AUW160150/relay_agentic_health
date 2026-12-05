@@ -227,8 +227,13 @@ def test_happy_path_and_role_ownership():
     with pytest.raises(TransitionError):
         f.fire("approve", "sponsor", by_human=True)  # cannot approve before the build
     f.fire("choose_option", "sponsor", by_human=True)
-    f.fire("build_done", "sponsor")
-    f.fire("verify_passed", "sponsor")
+    assert f.state == "handoff_build" and f.owner == "cro"   # the sponsor decides, the CRO builds
+    with pytest.raises(TransitionError):
+        f.fire("open_build", "sponsor", by_human=True)
+    f.fire("open_build", "cro", by_human=True)
+    f.fire("build_done", "cro")
+    f.fire("verify_passed", "cro")
+    assert f.state == "gate_approve" and f.owner == "sponsor"
     with pytest.raises(TransitionError):
         f.fire("signed", "sponsor", by_human=True)  # cannot sign before approving
     f.fire("approve", "sponsor", by_human=True)
@@ -252,9 +257,9 @@ def test_go_back_paths():
     assert f.state == "gate_option"
     f = Flow("gate_approve")
     f.fire("choose_option", "sponsor", by_human=True)  # "try option B instead"
-    assert f.state == "build"
+    assert f.state == "handoff_build"
     f = Flow("verify")
-    f.fire("verify_failed", "sponsor")
+    f.fire("verify_failed", "cro")
     assert f.state == "gate_option"
     f = Flow("sign")
     f.fire("undo", "sponsor", by_human=True)
@@ -279,3 +284,47 @@ def test_transition_plan_is_deterministic_and_scoped():
         if site["country"] != "China":
             assert plan["affected"] == 0
     assert sum(seed.transition_plan(s, v1, v2)["affected"] for s in sites) > 0
+
+
+# ------------------------------------------------------------------ invoice impact
+def _planned_store(tmp_path):
+    import json
+    from relay import config
+    from relay.orchestrator import Store
+    st = Store(tmp_path)
+    cache = json.loads(config.DEMO_CACHE.read_text())["amendment"]
+    st.amendment.update(options=cache["options"], builds=cache["builds"])
+    return st
+
+
+def test_invoice_impact_follows_the_design(tmp_path):
+    from relay import billing
+    st = _planned_store(tmp_path)
+    v = billing.impact(st, "sponsor")
+    # option A adds visits, option B folds them into existing visits: fewer site payments, no lab samples
+    assert v["by_option"]["A"]["site"] > v["by_option"]["B"]["site"] and v["by_option"]["B"]["lab"] == 0
+    assert round(sum(x["amount"] for x in v["lines"]), 2) == v["total"]
+    assert not v["open"] and billing.impact(Store_blank(tmp_path), "sponsor") is None
+
+
+def Store_blank(tmp_path):
+    from relay.orchestrator import Store
+    return Store(tmp_path / "blank")
+
+
+def test_invoice_checks_depend_on_the_party(tmp_path):
+    import pytest
+    from relay import billing
+    st = _planned_store(tmp_path)
+    with pytest.raises(ValueError):   # nothing can be checked while the design is only projected
+        billing.check(st, "cro", None, "u", "U", ["CRO-CONFIG"])
+    st.amendment["chosen"] = "A"
+    site = billing.impact(st, "site", "CN-101")
+    assert [x["id"] for x in site["lines"]] == ["SITE-CN-101"] and site["todo"] == ["SITE-CN-101"]
+    with pytest.raises(ValueError):   # a site cannot confirm another site's budget, or the CRO's change order
+        billing.check(st, "site", "CN-101", "u", "U", ["SITE-CN-102", "CRO-CONFIG"])
+    assert billing.check(st, "site", "CN-101", "u", "Site U", ["SITE-CN-101"]) == ["SITE-CN-101"]
+    line = next(x for x in billing.impact(st, "sponsor")["lines"] if x["id"] == "SITE-CN-101")
+    assert [(c["role"], bool(c["done"])) for c in line["checks"]] == [("site", True), ("cro", False), ("sponsor", False)]
+    assert "SITE-CN-101" not in billing.impact(st, "site", "CN-101")["todo"]
+    assert st.ledger.entries[-1]["action"] == "invoice_line_checked" and st.ledger.verify()["ok"]

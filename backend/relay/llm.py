@@ -78,7 +78,10 @@ def client():
         if not key:
             raise ModelError("GEMINI_API_KEY is not set. Put it in .env (see .env.example).")
         from google import genai
-        _client = genai.Client(api_key=key, http_options={"api_version": config.models()["api_version"]})
+        # One attempt per call inside the SDK and a hard timeout: the SDK's own long retries on
+        # 429 and 503 looked like a hang. Retries for busy servers are done below, visibly.
+        _client = genai.Client(api_key=key, http_options={"api_version": config.models()["api_version"], "timeout": 300_000,
+                                                          "retry_options": {"attempts": 1}})
     return _client
 
 
@@ -138,6 +141,11 @@ async def _interaction(job: str, parts: list[dict], system: str | None, **kw) ->
             except Exception as e:  # transient network or 5xx: retry with backoff
                 last = e
                 code = getattr(e, "status_code", None) or getattr(e, "code", None)
+                text = str(e)
+                if "Free Tier" in text or "limit: 0" in text:
+                    # not a busy server: this key's project has no quota for the model at all
+                    raise ModelError(f"{model} is not available to this API key: its project is on the free tier, which has no quota "
+                                     f"for this model. Enable billing for the key's project (https://ai.dev/rate-limit).") from e
                 if code and int(code) < 500 and int(code) != 429:
                     raise ModelError(f"{model}: {e}") from e
                 await asyncio.sleep(1.5 * (attempt + 1))

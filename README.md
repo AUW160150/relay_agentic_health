@@ -162,14 +162,15 @@ stateDiagram-v2
   diff --> plan: Neon, then citation check
   plan --> audit: Argon, then rule engine
   audit --> gate_option: Carbon, then Decision 1 scoring
-  gate_option --> build: person chooses a design
+  gate_option --> handoff_build: sponsor chooses a design
+  handoff_build --> build: CRO says do it
   build --> verify: Hydrogen drives the UI
   build --> gate_option: aborted
   verify --> gate_approve: build equals plan, tests pass, chain intact
   verify --> gate_option: any check fails
   gate_approve --> sign: person approves
   gate_approve --> gate_option: person rejects
-  gate_approve --> build: person picks another option
+  gate_approve --> handoff_build: sponsor picks another option
   sign --> handoff_cro: sponsor signs
   sign --> gate_approve: go back
   handoff_cro --> deploy: CRO says do it
@@ -186,8 +187,8 @@ stateDiagram-v2
 | `plan` | Sponsor | Argon proposes options, then writes the diff and test subjects for each, in parallel | The diff is applied to a copy of casebook v1 and the subjects are run. On failure the engine's error messages go back to Argon once. Still invalid: the option is dropped. |
 | `audit` | Sponsor | Carbon audits each option; Decision 1 scores each finding | Carbon receives the diff with the planner's rationale, uncertainty and basis stripped out. |
 | `gate_option` | Sponsor | Person | The agent states the recommended option's tradeoff and waits. |
-| `build` | Sponsor | Hydrogen enters each operation through the UI; Decision 1 checks a screenshot after every action | After each operation a fixed rule checks that the casebook shows it. If not, the navigator is told what is missing and retries. |
-| `verify` | Sponsor | Rule engine | Built casebook equals plan (content hash); synthetic subjects pass on the built casebook; ledger chain recomputes. |
+| `build` | CRO | Hydrogen enters each operation through the UI; Decision 1 checks a screenshot after every action | After each operation a fixed rule checks that the casebook shows it. If not, the navigator is told what is missing and retries. |
+| `verify` | CRO | Rule engine | Built casebook equals plan (content hash); synthetic subjects pass on the built casebook; ledger chain recomputes. |
 | `gate_approve`, `sign` | Sponsor | Person | Approval by voice or click; signature by user ID and password. |
 | `deploy`, `rollout` | CRO | Hydrogen | The sponsor signature is re-verified against the casebook before deploying. Only sites with ethics approval can be deployed; the API refuses others. |
 | `transition`, `site_sign` | Site | Rule engine, then person | The plan is arithmetic on randomisation dates. No model. |
@@ -260,6 +261,12 @@ References are `$EVENT.FORM.ITEM` (absolute) or `FORM.ITEM` (the form at the eve
 
 **The casebook** ([`backend/relay/casebook.py`](backend/relay/casebook.py)) is the EDC build: event groups, events, forms, items, schedule, codelists, rules and review plans. A casebook diff is a list of flat typed operations: `add_event_group`, `add_event`, `set_event_window`, `add_form`, `add_item`, `assign_form`, `add_codelist_entries`, `add_rule`, `modify_rule`, `update_review_plan`.
 
+## Invoice impact
+
+A change to the casebook is also a change to what gets billed. [`backend/relay/billing.py`](backend/relay/billing.py) derives the lines by fixed rules (no model) from the casebook diff and the enrolled participants: each site's per-visit budget, the CRO's change order and the central lab's work order. Every role has an **Invoice Impact** page, and the design gate shows the cost of each option next to its audit findings.
+
+Who checks a line depends on the party. A site confirms the counts on its own budget and sees nothing else; the CRO verifies every line against contract rates; the sponsor approves the money. Each check is a ledger entry by the signed-in person. Quantities are computed; the rate card is synthetic.
+
 ## Human in the loop
 
 The agent navigates; the human decides.
@@ -269,7 +276,7 @@ The agent navigates; the human decides.
 - **It asks, it does not assume.** Audit findings that Decision 1 scores as needing a person are asked aloud. If there are more than two, it asks about the two most serious and says that the rest are listed on the Amendment page and in the ledger. None is dropped silently.
 - **It ignores what is not for it.** Each turn goes through the utterance gate. Below the lower threshold it says nothing at all; in between, and on topic, it asks "Was that for me?".
 - **It refuses rather than guesses.** If the engine rejects the plan twice, or the build does not equal the plan, or a test fails, or the chain does not verify, it does not ask for approval. It says what failed and returns to the design gate.
-- **Roles cannot act out of turn.** The state machine and the API both enforce it: a CRO cannot deploy before the sponsor signs, and the casebook is locked outside a build.
+- **Roles cannot act out of turn.** The state machine and the API both enforce it: the sponsor chooses the design and signs, the CRO builds and deploys. A CRO cannot build before a design is chosen or deploy before the sponsor signs, the sponsor cannot edit the build, and the casebook is locked outside a build.
 
 ## Trust: ledger, signatures, proof
 
@@ -300,6 +307,7 @@ hash = sha256(prev_hash + canonical_json(entry))
 | **Live** (default) | `scripts/dev_server.sh` | Every model step is a real call. Needs `GEMINI_API_KEY`. |
 | **Record** | `RELAY_RECORD=take1 scripts/dev_server.sh` | Live, and every model response is saved under `replays/take1/`. |
 | **Replay** | `RELAY_REPLAY=take1 scripts/dev_server.sh` | Plays a recording back in the same order with the same timing and no network. `RELAY_REPLAY_SPEED=8` plays it eight times faster. The UI shows an amber REPLAY label. |
+| **Demo** | `scripts/demo.sh` | For a short live demo. Reading, planning and audit are played back in a few seconds from a cached live run (`backend/relay/data/demo_cache.json`, built from `replays/live5` by `scripts/build_demo_cache.py`), and the build is entered through the real UI by a script instead of the navigator model. No key, no network. The UI shows a "Cached demo" label and the ledger marks the steps as replayed or scripted. |
 | **Fixture** | `RELAY_MODE=fixture scripts/dev_server.sh` | Hand-written stand-ins for the model outputs (`backend/relay/fixtures.py`). For developing the UI and for tests without a key. Labelled in red everywhere, including the ledger. Never used for eval numbers or for the demo. |
 
 `replays/live5` is a complete recorded live run of all three roles. It was recorded before the environment panel existed, so replay it with the panel off:
@@ -313,7 +321,7 @@ A replay is only as flexible as its recording: it expects the same commands in t
 ## Tests
 
 ```sh
-cd backend && .venv/bin/python -m pytest -q     # 36 tests
+cd backend && .venv/bin/python -m pytest -q     # 38 tests
 cd frontend && npm test                         # 5 tests
 backend/.venv/bin/python eval/run_flow.py       # all three roles in a headless browser
 ```

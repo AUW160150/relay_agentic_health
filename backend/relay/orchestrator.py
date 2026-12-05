@@ -10,13 +10,14 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import copy
+import json
 import os
 import time
 import uuid
 from datetime import datetime
 from pathlib import Path
 
-from . import agents, casebook, config, fixtures, llm, pdfutil, rules, seed
+from . import agents, billing, casebook, config, fixtures, llm, pdfutil, rules, seed
 from .ledger import Ledger, record_hash
 from .signatures import MEANINGS, Signer
 from .state import Flow, TransitionError
@@ -24,9 +25,9 @@ from .state import Flow, TransitionError
 RULE_ENGINE = "rule-engine"
 MAX_QUESTIONS = 2   # audit findings asked aloud per build; the rest are listed, never dropped silently
 PAGES = {
-    "sponsor": ["amendment", "schedule", "events", "forms", "codelists", "rules", "review", "tests", "compare", "protocol", "record", "audit"],
-    "cro": ["versions", "deployment", "rollout", "record", "audit"],
-    "site": ["changes", "transition", "record", "audit"],
+    "sponsor": ["amendment", "schedule", "events", "forms", "codelists", "rules", "review", "tests", "compare", "billing", "protocol", "record", "audit"],
+    "cro": ["amendment", "schedule", "events", "forms", "codelists", "rules", "review", "tests", "compare", "versions", "deployment", "rollout", "billing", "record", "audit"],
+    "site": ["changes", "transition", "billing", "record", "audit"],
 }
 
 
@@ -73,6 +74,7 @@ class Store:
         self.deploy = {"production": None, "sites": {}}
         self.plans: dict[str, dict] = {}
         self.signed_record: dict | None = None
+        self.billing_checks: dict = {}   # option -> line id -> role -> who checked it and when
         self.costs: list[dict] = []
         self.pipeline = {j: {"status": "idle", "detail": "", "runs": 0, "calls": 0, "seconds": 0.0, "cost_usd": 0.0, "last_seq": None} for j, _, _ in STAGES}
         self.ledger.append(actor_type="rule", actor_id="system", role="system", action="study_seeded", record=self.study["num"],
@@ -87,6 +89,8 @@ class Store:
         out = []
         for job, label, what in STAGES:
             model = "fixed code" if job == "rule_engine" else (fixtures.FIXTURE_MODEL if fx and job != "voice" else config.job(job)["model"])
+            if config.demo() and job in ("navigator", "step_verifier", "utterance_gate"):
+                model = "scripted" if job == "navigator" else "off in demo"
             out.append({"job": job, "label": label, "what": what, "model": model, **self.pipeline[job]})
         return out
 
@@ -243,7 +247,7 @@ class Agent:
         the three roles, and what is theirs to do next. Built from recorded state by a fixed
         template, so it cannot say anything that did not happen."""
         st, a, g = self.store, self.store.amendment, self.store.flow.state
-        order = ["intake", "diff", "plan", "audit", "gate_option", "build", "verify", "gate_approve", "sign", "handoff_cro", "deploy", "rollout", "handoff_site"]
+        order = ["intake", "diff", "plan", "audit", "gate_option", "handoff_build", "build", "verify", "gate_approve", "sign", "handoff_cro", "deploy", "rollout", "handoff_site"]
         at = order.index(g)
         day = lambda m: m["signed_at"][:10]
         n_edc = sum(bool(c.get("affects_edc")) for c in a["changes"])
@@ -258,8 +262,8 @@ class Agent:
             sp = ("active", "The amendment is being read and planned.")
         elif g == "gate_option":
             sp = ("active", f"The amendment has been read: {n_edc} changes affect the build. {len(a['options'])} designs are planned and audited. None is chosen yet.")
-        elif g in ("build", "verify"):
-            sp = ("active", f"Option {a['chosen']} is being built in the casebook.")
+        elif g in ("handoff_build", "build", "verify"):
+            sp = ("done", f"The sponsor chose option {a['chosen']}. It is with the CRO to build.")
         elif g == "gate_approve":
             sp = ("active", f"Option {a['chosen']} is built and verified, {a['tests']['passed']} of {a['tests']['total']} test subjects pass. It is not approved yet.")
         else:
@@ -268,8 +272,12 @@ class Agent:
         live, total = len(st.deploy["sites"]), len(st.sites)
         if sig["cro"]:
             cr = ("done", f"{sig['cro']['printed_name']} signed the rollout on {day(sig['cro'])}: version 2 is live at {live} of {total} sites, {total - live} are waiting for ethics approval.")
+        elif g == "handoff_build":
+            cr = ("active", f"Option {a['chosen']} is waiting for the CRO to build it.")
+        elif g in ("build", "verify"):
+            cr = ("active", f"The CRO is building option {a['chosen']} in the casebook.")
         elif not sig["sponsor"]:
-            cr = ("waiting", "Nothing to deploy until the sponsor signs.")
+            cr = ("done" if a["tests"] else "waiting", f"The CRO built option {a['chosen']}: {a['tests']['passed']} of {a['tests']['total']} test subjects pass." if a["tests"] else "Nothing to build until the sponsor chooses a design.")
         elif g == "handoff_cro":
             cr = ("active", "Deployment has not started.")
         elif g == "deploy":
@@ -296,11 +304,14 @@ class Agent:
                 nxt = "Nothing is waiting for you."
             nxt = nxt or "I am working on the amendment."
         elif self.role == "cro":
-            nxt = {"handoff_cro": "Casebook version 2 is signed and ready to deploy. That is yours.",
+            nxt = {"handoff_build": f"The sponsor chose option {a['chosen']}. Building it in the casebook is yours.",
+                   "handoff_cro": "Casebook version 2 is signed and ready to deploy. That is yours.",
                    "rollout": "Deployment is done. The rollout is waiting for your signature."}.get(f.state)
-            task = nxt and {"handoff_cro": "Deploy and roll out", "rollout": "Sign the rollout"}[f.state]
+            task = nxt and {"handoff_build": "Build the casebook", "handoff_cro": "Deploy and roll out", "rollout": "Sign the rollout"}[f.state]
             if not nxt:
-                nxt = "Nothing is waiting. The sponsor has not signed casebook version 2 yet." if st.flow.owner == "sponsor" else "Nothing is waiting for you."
+                nxt = ("I am building the casebook." if f.state in ("build", "verify") else
+                       "Nothing is waiting. The sponsor has not chosen a design yet." if at < order.index("handoff_build") else
+                       "Nothing is waiting. The build is with the sponsor for approval and signature." if st.flow.owner == "sponsor" else "Nothing is waiting for you.")
         else:
             if self.site_id in st.deploy["sites"]:
                 n = seed.transition_plan(st.site(self.site_id), st.v1, st.casebooks[2])["affected"]
@@ -330,6 +341,7 @@ class Agent:
         desc = {"intake": "waiting for the user to open the new protocol amendment",
                 "diff": "reading the protocol", "plan": "planning the casebook changes", "audit": "auditing the plan",
                 "gate_option": "waiting for the user to choose a design option (" + ", ".join(o["id"] for o in a["options"]) + ")",
+                "handoff_build": "waiting for the CRO user to start building the chosen design",
                 "build": "building the casebook in the EDC application", "verify": "running tests",
                 "gate_approve": "waiting for the user to approve the verified build", "sign": "waiting for the user to sign",
                 "handoff_cro": "waiting for the CRO user to start deployment", "deploy": "deploying the casebook",
@@ -373,6 +385,10 @@ class Agent:
             self.running.set()
             await self.dot("acting", "Continuing.")
             return
+        if intent == "show_invoice":
+            return await self.show_invoice()
+        if intent == "run_audit":
+            return self.start(self.quick_audit()) if not (self.task and not self.task.done()) else await self.say("I will run the audit when this step is finished.")
         if intent == "explain":
             return await self.explain()
         if intent == "show_source":
@@ -416,6 +432,8 @@ class Agent:
             return await self.open_signature()
         if s in ("sign", "rollout", "site_sign"):
             return await self.open_signature()
+        if s == "handoff_build":
+            return self.start(self.run_build())
         if s == "handoff_cro":
             return self.start(self.run_cro())
         if s == "handoff_site":
@@ -428,6 +446,36 @@ class Agent:
         await self.say("A spoken yes is not a signature. Please sign with your user ID and password.")
         await self.send({"type": "open_sign", "meaning": MEANINGS[self.role], "record_id": rid, "record_type": rtype,
                          "record_hash": record_hash(rec), "user_id": self.user_id, "name": self.user["name"]})
+
+    async def show_invoice(self):
+        """Open the Invoice Impact page and say what drives the cost. Read from the fixed-rule calculation."""
+        bill = billing.impact(self.store, self.role, self.site_id)
+        if not bill:
+            return await self.dot("waiting", "There is no invoice impact yet. It is calculated once the amendment is planned.")
+        await self.act("navigate", {"page": "billing"})
+        top = next((c for c in bill["causes"] if c["label"] != "Amendment set-up"), None)
+        line = f"This {'build' if bill['open'] else 'design'} adds ${bill['total']:,.0f} across {len(bill['docs'])} contract document{'s' if len(bill['docs']) != 1 else ''}."
+        if top:
+            line += f" The largest driver is {top['label'].split(':')[0].lower()}, ${top['amount']:,.0f}."
+        if bill["open"] and bill["todo"]:
+            line += f" {len(bill['todo'])} line{'s are' if len(bill['todo']) != 1 else ' is'} yours to check."
+        self.log("invoice_impact_viewed", after={"total_usd": bill["total"], "basis": bill["basis"]})
+        await self.dot("waiting", line)
+        await self.say(line)
+
+    async def quick_audit(self):
+        """Open the Audit Trail, press Verify chain, and report. The check itself is fixed code."""
+        await self.dot("acting", "Running a quick audit")
+        await self.act("navigate", {"page": "audit"})
+        await self.act("click", {"agent_id": "audit-verify"})
+        res = self.store.ledger.verify()
+        n = sum(bool(x) for x in (self.store.signatures["sponsor"], self.store.signatures["cro"])) + len(self.store.signatures["site"])
+        ai = sum(e["actor_type"] == "ai" for e in self.store.ledger.entries)
+        people = sum(e["actor_type"] == "person" for e in self.store.ledger.entries)
+        line = (f"Audit passed. {res['checked']} entries recomputed and the chain is intact: {ai} automated, {people} by people, and {'all ' + str(n) + ' signatures are' if n != 1 else 'the signature is'} still bound to {'their records' if n != 1 else 'its record'}."
+                if res["ok"] else f"Audit failed. The chain is broken at entry {res.get('broken_at')}.")
+        await self.dot("waiting", line)
+        await self.say(line)
 
     async def explain(self):
         fo = self.focus or {}
@@ -461,7 +509,7 @@ class Agent:
         """While Neon reads the protocol, open the existing RELAY environment beside the orb and do
         one small task in it, so the person can watch the agent work. Hydrogen picks the clicks."""
         # RELAY_TOUR=0 switches it off (needed to replay a session recorded before the tour existed)
-        if os.environ.get("RELAY_TOUR", "1") == "0" or not (config.ROOT / "reference" / "index.html").exists():
+        if config.demo() or os.environ.get("RELAY_TOUR", "1") == "0" or not (config.ROOT / "reference" / "index.html").exists():
             return
         await self.send({"type": "env", "show": True})
         self.nav_target = "env"
@@ -492,8 +540,45 @@ class Agent:
         self.current_goal = None
 
     # ---------------------------------------------------------------- sponsor: intake to gate_option
+    async def run_sponsor_cached(self):
+        """Demo mode: play the read / plan / audit stages back from the cached live run. Every step
+        still lands in this run's ledger, marked as replayed, so the chain verifies as usual."""
+        st, a = self.store, self.store.amendment
+        cache = json.loads(config.DEMO_CACHE.read_text())
+        pace = float(os.environ.get("RELAY_DEMO_PACE", "0.3"))
+        self.fire("open_amendment", by_human=True)
+        stages = {"diff": ("protocol_diff", f"Reading the protocol ({pdfutil.page_count(st.pdf())} pages)", "diff_done"),
+                  "plan": ("planner", "Planning the build and writing test subjects", "plan_done"),
+                  "audit": ("auditor", "Independent audit of each option against the protocol", "audit_done")}
+        ca = cache["amendment"]
+        for state, (job, caption, event) in stages.items():
+            await self.dot("thinking", caption)
+            self.store.pipeline[job].update(status="running", detail=caption)
+            await self.hub.broadcast({"type": "pipeline", "pipeline": st.pipeline_view()})
+            await asyncio.sleep(pace * 3)
+            if state == "diff":
+                a["changes"], a["summary"], a["protocol"] = ca["changes"], ca["summary"], ca["protocol"]
+            elif state == "plan":
+                a["options"], a["builds"] = ca["options"], copy.deepcopy(ca["builds"])
+            else:
+                a["audits"] = ca["audits"]
+            for s in (x for x in cache["steps"] if x["state"] == state):
+                await self.checkpoint()
+                kw = {k: v for k, v in s.items() if k not in ("state", "title", "model", "prompt_hash")}
+                await self.proof(s["title"], model_out={"model": s["model"], "prompt_hash": s["prompt_hash"], "replayed": True}, **kw)
+                await asyncio.sleep(pace)
+            for j in {"diff": ["protocol_diff", "rule_engine"], "plan": ["planner"], "audit": ["auditor", "audit_scoring"]}[state]:
+                self.store.pipeline[j].update(status="done", **cache["pipeline"].get(j, {}))
+            if state == "diff":
+                await self.say(a["summary"])
+            self.fire(event)
+            await self.changed()
+        await self.present_options()
+
     async def run_sponsor(self):
         st, a = self.store, self.store.amendment
+        if config.demo() and st.pdf_path == config.ASSETS / "protocol.pdf":
+            return await self.run_sponsor_cached()
         self.fire("open_amendment", by_human=True)
         pdf = st.pdf()
         n = pdfutil.page_count(pdf)
@@ -642,7 +727,6 @@ class Agent:
     # ---------------------------------------------------------------- sponsor: choose, build, verify
     async def choose(self, oid: str):
         st, a = self.store, self.store.amendment
-        self.fire("choose_option", by_human=True)
         a["chosen"] = oid
         st.draft = copy.deepcopy(st.v1)
         a["tests"] = a["build_check"] = None
@@ -666,7 +750,7 @@ class Agent:
             text = (f"The auditor could not trace one item to the protocol. {f['detail']} Keep it?" if f["kind"] == "untraceable"
                     else f"The auditor flagged this. {f['detail']} " + ("Keep it as planned?" if can_drop else "Go ahead anyway?"))
             self.focus = {"why": f["detail"] + (" The planner's reason was: " + op["rationale"] if op else ""), "page": f.get("page") or (op or {}).get("source_page"),
-                          "quote": (op or {}).get("source_quote")}
+                          "quote": (op or {}).get("source_quote") if f.get("page") in (None, (op or {}).get("source_page")) else None}
             self.question = {"text": text, "finding": f, "op": op, "can_drop": can_drop, "future": asyncio.get_event_loop().create_future()}
             await self.dot("waiting", text)
             await self.send({"type": "question", "text": text, "finding": f, "yes": "Keep it", "no": "Drop it" if can_drop else "Stop"})
@@ -679,8 +763,21 @@ class Agent:
             if not keep and can_drop:
                 a["builds"][oid]["ops"] = [o for o in a["builds"][oid]["ops"] if o["op_id"] != op["op_id"]]
             elif not keep:
-                self.fire("build_aborted")
+                a["chosen"] = None
+                await self.changed()
                 return await self.present_options("Stopped.")
+        # the sponsor decides; the CRO builds
+        self.fire("choose_option", by_human=True)
+        await self.changed()
+        n = len(a["builds"][oid]["ops"])
+        line = f"Option {oid} is chosen. Its {n} changes are now with the CRO to build. I will ask for your approval when the build is verified."
+        await self.dot("waiting", line)
+        await self.say(line)
+
+    async def run_build(self):
+        """CRO: enter the design the sponsor chose, then verify it."""
+        self.fire("open_build", by_human=True)
+        await self.changed()
         await self.build_and_verify()
 
     async def answer_question(self, yes: bool):
@@ -703,7 +800,7 @@ class Agent:
             done = await self.run_goal(goal_for_op(op), op=op, check=lambda op=op: casebook.reflects(st.draft, op), fixture_actions=fixture_actions(op, st.draft))
             cit = op.get("citation")
             await self.proof(op_title(op), kind="ai", actor="navigator", action="op_built", record=op["op_id"],
-                             model_out={"model": config.job("navigator")["model"] if not build.get("fixture") else fixtures.FIXTURE_MODEL, "prompt_hash": build["prompt_hash"], "fixture": build.get("fixture")},
+                             model_out={"model": _nav_model(), "prompt_hash": build["prompt_hash"], "fixture": build.get("fixture")},
                              page=op.get("source_page"), quote=op.get("source_quote"),
                              check={"label": "Casebook shows the planned change" if done else "Casebook does NOT show the planned change", "ok": done, "by": RULE_ENGINE},
                              detail=(None if cit and (cit["ok"] or cit["moved"]) else "No protocol source: " + (op.get("uncertainty") or "inferred by the planner")) if not (cit and cit["ok"]) else None)
@@ -713,7 +810,7 @@ class Agent:
         if not ok:
             self.fire("build_aborted")
             await self.changed()
-            return await self.present_options("I could not complete the build in the application, so I stopped. Nothing was approved.")
+            return await self.dot("waiting", "I could not complete the build in the application, so I stopped. It is back with the sponsor to choose again.")
         self.fire("build_done")
         await self.changed()
 
@@ -732,16 +829,21 @@ class Agent:
         await self.proof(f"{tests['passed']} of {tests['total']} synthetic subjects pass on the built casebook", kind="rule", actor=RULE_ENGINE,
                          action="tests_run", after={"passed": tests["passed"], "total": tests["total"], "rules_fired": tests["rules_fired"]},
                          check={"label": f"{tests['passed']}/{tests['total']} pass", "ok": tests["passed"] == tests["total"], "by": RULE_ENGINE})
+        bill = billing.impact(st, self.role)
+        if bill and same:
+            await self.proof(f"Invoice impact recalculated: ${bill['total']:,.0f} across {len(bill['docs'])} contract documents", kind="rule", actor=RULE_ENGINE,
+                             action="invoice_impact", record=f"OPT-{a['chosen']}", after={d["id"]: d["total"] for d in bill["docs"]},
+                             check={"label": f"{len(bill['lines'])} lines routed to their checkers", "ok": True, "by": RULE_ENGINE},
+                             detail="Site budgets, the CRO change order and the lab work order change with this build.")
         chain = st.ledger.verify()
         passed = same and tests["total"] > 0 and tests["passed"] == tests["total"] and chain["ok"]
         self.fire("verify_passed" if passed else "verify_failed")
         await self.changed()
         if not passed:
-            return await self.present_options("Verification failed, so I did not ask for approval.")
-        self.focus = {"why": "Only you can approve a build for signature. I checked that it matches the plan and that every test subject passes.", "page": None}
-        line = f"Built and verified. {tests['passed']} of {tests['total']} test subjects pass and the build matches the plan. Do you approve?"
+            return await self.dot("waiting", "Verification failed, so the build did not go for approval. It is back with the sponsor to choose again.")
+        self.focus = {"why": "Only the sponsor can approve a build for signature. I checked that it matches the plan and that every test subject passes.", "page": None}
+        line = f"Built and verified. {tests['passed']} of {tests['total']} test subjects pass and the build matches the plan. It is now with the sponsor for approval and signature."
         await self.dot("waiting", line)
-        await self.send({"type": "gate", "kind": "approve"})
         await self.say(line)
 
     # ---------------------------------------------------------------- navigator loop
@@ -773,7 +875,8 @@ class Agent:
         self.nav_stats["goals"] += 1
         short = goal.split(". ")[0][:90]
         self.store.pipeline["navigator"].update(status="running", detail=short)
-        if not agents.fixture_mode():
+        scripted = agents.fixture_mode() or config.demo()
+        if not scripted:
             self.store.pipeline["step_verifier"].update(status="running", detail="Watching each action")
         await self.hub.broadcast({"type": "pipeline", "pipeline": self.store.pipeline_view()})
         if self.nav_target != "env":
@@ -781,7 +884,7 @@ class Agent:
         history: list[str] = []
         state = await self.act("observe", {})
         try:
-            if agents.fixture_mode():
+            if scripted:
                 for name, args in fixture_actions or []:
                     await self.checkpoint()
                     res = await self.act(name, args)
@@ -957,7 +1060,12 @@ def _norm_id(s: str) -> str:
     return "".join(ch for ch in s.upper() if ch.isalnum())
 
 
+SCRIPTED_NAV = "scripted entry (cached demo, not a model)"
+
+
 def _nav_model() -> str:
+    if config.demo():
+        return SCRIPTED_NAV
     return fixtures.FIXTURE_MODEL if agents.fixture_mode() else config.job("navigator")["model"]
 
 

@@ -343,6 +343,8 @@ INTENTS = {
     "resume": "Asks the assistant to continue or carry on after a pause.",
     "deploy": "Asks to deploy the casebook or roll it out to sites.",
     "open_transition": "Asks to open or show the transition plan for enrolled participants.",
+    "show_invoice": "Asks what the change costs, or to see the invoice, budget or billing impact.",
+    "run_audit": "Asks for an audit, to check the audit trail, or to verify the chain.",
     "other": "Anything else.",
 }
 
@@ -350,19 +352,23 @@ INTENTS = {
 async def utterance_gate(transcript: str, audio_b64: str | None, task_context: str, audio_mime: str = "audio/wav") -> dict:
     """Is this turn for the agent, what does it want, and is it about the task in hand?
     Decision 1 hears the audio chunk as well as the transcript, so tone and direction count."""
-    if fixture_mode():
+    if fixture_mode() or config.demo():   # demo mode makes no model calls: route by keyword
         t = transcript.lower()
         intent = next((k for k, kws in {
+            "show_invoice": ["invoice", "cost", "budget", "bill", "money"], "run_audit": ["audit", "verify the chain", "chain"],
             "open_amendment": ["open"], "show_source": ["source", "show me"], "explain": ["why", "explain"],
-            "choose_option": ["option"], "sign": ["sign"], "approve": ["approve", "go ahead", "do it", "yes", "keep"], "reject": ["reject", "drop", "no "],
+            "choose_option": ["option"], "sign": ["sign"], "approve": ["approve", "go ahead", "do it", "yes", "keep", "update", "came in", "amendment", "new protocol", "start", "read", "next", "proceed"], "reject": ["reject", "drop", "no "],
             "undo": ["back", "undo"], "stop": ["stop", "wait"], "resume": ["continue", "carry on"], "deploy": ["deploy", "roll"],
             "open_transition": ["transition"]}.items() if any(w in t for w in kws)), "other")
         opt = next((o for o in "ABCD" if f"option {o.lower()}" in t), "none")
-        return _fx("utterance_gate", {
+        out = _fx("utterance_gate", {
             "addressed_to_agent": {"type": "noul", "p": 0.95, "confidence": 0.95},
             "relevant_to_current_task": {"type": "noul", "p": 0.9, "confidence": 0.9},
             "intent": {"type": "choice", "choice": intent, "confidence": 0.9, "probabilities": {intent: 0.9}},
             "option": {"type": "choice", "choice": opt, "confidence": 0.9, "probabilities": {opt: 0.9}}}, key="answers")
+        if not fixture_mode():
+            out.update(model="keyword match (cached demo, not a model)", fixture=False)
+        return out
     parts = [llm.text_part(
         "A voice assistant called Relay helps one person at a computer carry out a clinical trial protocol amendment. "
         "The microphone is open in a shared room, so it also picks up other people, phone calls and a television.\n"

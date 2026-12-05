@@ -32,3 +32,13 @@ def mode() -> str:
     """live (default) | replay | fixture. Fixture mode uses hand-written test doubles
     and is labelled as such everywhere it shows up; it never counts as model output."""
     return os.environ.get("RELAY_MODE", "live")
+
+
+DEMO_CACHE = Path(__file__).parent / "data" / "demo_cache.json"
+
+
+def demo() -> bool:
+    """RELAY_MODE=demo: the read / plan / audit stages are played back from a cached live run
+    (scripts/build_demo_cache.py) and the build is entered by a script instead of the navigator
+    model. No network. Labelled as cached in the UI and the ledger."""
+    return mode() == "demo" and DEMO_CACHE.exists()

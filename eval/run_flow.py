@@ -90,10 +90,8 @@ class Flow:
         end = time.time() + self.timeout
         while time.time() < end:
             s = self.snap()
-            if s["flow"]["state"] == "gate_approve" and s["dot"]["state"] == "waiting":
+            if s["flow"]["global"] == "handoff_build":
                 break
-            if s["flow"]["state"] == "gate_option" and s["amendment"]["chosen"] and s["dot"]["state"] == "waiting" and not s.get("question"):
-                raise RuntimeError("build or verification failed: " + s["dot"]["caption"])
             if s.get("question"):
                 seen_q += 1
                 if seen_q == 1:
@@ -101,11 +99,34 @@ class Flow:
                 # "drop" only where dropping is offered; where the alternative is "Stop", keep going
                 self.say("Drop it" if answers == "drop" and s["question"]["no"] == "Drop it" else "Keep it")
                 self.wait_state(lambda x, q=s["question"]["text"]: (x.get("question") or {}).get("text") != q, "the question to clear", 30)
-            elif seen_q and self.n < 5 and s["flow"]["state"] == "build" and len(s["draft"]["events"]) > len(s["v1"]["events"]) + 2:
-                self.shot("sponsor-building")
             self.page.wait_for_timeout(200)
         else:
-            raise TimeoutError("timed out waiting for the approval gate: " + json.dumps(s["dot"]))
+            raise TimeoutError("timed out waiting for the design to reach the CRO: " + json.dumps(s["dot"]))
+        self.shot("sponsor-chosen")
+
+        # the CRO builds and verifies the chosen design
+        self.login(CRO, "CRO")
+        self.shot("cro-build-presence")
+        self.say("Do it")
+        shot = False
+        end = time.time() + self.timeout
+        while time.time() < end:
+            s = self.snap()
+            if s["flow"]["global"] == "gate_approve":
+                break
+            if s["flow"]["global"] == "gate_option":
+                raise RuntimeError("build or verification failed: " + s["dot"]["caption"])
+            if not shot and s["flow"]["global"] == "build" and len(s["draft"]["events"]) > len(s["v1"]["events"]) + 2:
+                self.shot("cro-building")
+                shot = True
+            self.page.wait_for_timeout(200)
+        else:
+            raise TimeoutError("timed out waiting for the build: " + json.dumps(s["dot"]))
+        nav = s["nav_stats"]
+        self.shot("cro-built")
+
+        # back to the sponsor: approve and sign
+        self.login(SPONSOR, "Sponsor")
         self.shot("sponsor-gate-approve")
         self.say("Approve")
         self.sign(SPONSOR)
@@ -114,7 +135,7 @@ class Flow:
         self.page.get_by_role("dialog", name="Electronic signature").get_by_role("button", name="Close").click()
         return {"plan_seconds": round(t_plan, 1), "total_seconds": round(time.time() - t0, 1), "questions": seen_q,
                 "tests": {k: s["amendment"]["tests"][k] for k in ("passed", "total")}, "build_matches_plan": s["amendment"]["build_check"]["ok"],
-                "ops": len(s["amendment"]["builds"][s["amendment"]["chosen"]]["ops"]), "option": s["amendment"]["chosen"], "nav": s["nav_stats"], "costs": s["costs"]}
+                "ops": len(s["amendment"]["builds"][s["amendment"]["chosen"]]["ops"]), "option": s["amendment"]["chosen"], "nav": nav, "costs": s["costs"]}
 
     def cro(self) -> dict:
         t0 = time.time()

@@ -140,19 +140,36 @@ async def sponsor_to_approval(hub, option=None):
     return ui
 
 
+async def cro_builds(hub, delay=0.0, wait=True):
+    """The CRO signs in, is told the design is theirs to build, and says do it."""
+    cro = login(hub, CRO)
+    cro.delay = delay
+    await cro.agent.greet()
+    assert "Building it in the casebook is yours" in cro.said[-1]
+    await cro.agent.on_utterance("do it", typed=True)
+    if wait:
+        await cro.until(lambda: hub.store.flow.state == "gate_approve", timeout=20)
+    return cro
+
+
 async def test_full_flow_three_roles(hub):
     st = hub.store
     ui = await sponsor_to_approval(hub)
     # Carbon flagged an untraceable item: the agent asks and waits
     await ui.until(lambda: ui.agent.question is not None)
-    assert "could not trace" in ui.agent.question["text"] and st.flow.state == "build"
+    assert "could not trace" in ui.agent.question["text"] and st.flow.state == "gate_option"
     await ui.agent.on_utterance("why?", typed=True)
     assert "not stated" in ui.said[-1].lower()
     await ui.agent.handle_intent("reject")  # drop the untraceable SDV op
     await ui.until(lambda: ui.agent.question is not None and "OP-05" in str(ui.agent.question["finding"]))
     await ui.agent.handle_intent("approve")  # keep the uncertain V7.2 window as planned
-    await ui.until(ui.gate("approve"), timeout=20)
-    assert st.flow.state == "gate_approve"
+    await ui.until(lambda: st.flow.state == "handoff_build")
+    assert "with the CRO to build" in ui.said[-1]
+    with pytest.raises(HTTPException) as e:   # the sponsor decides but does not edit the build
+        await ui.op(kind="add_codelist_entries", target_id="PKTPT", entries=["999 h"])
+    assert e.value.status_code == 403
+    builder = await cro_builds(hub)
+    assert st.flow.state == "gate_approve" and "with the sponsor for approval" in builder.said[-1]
     assert st.amendment["build_check"]["ok"] and st.amendment["tests"]["passed"] == st.amendment["tests"]["total"] == 6
     assert "SDV100" not in [o["target_id"] for o in st.build()["ops"]]
     assert st.draft["review_plans"][0]["coverage"]["PK"] == st.v1["review_plans"][0]["coverage"]["PK"]
@@ -170,7 +187,7 @@ async def test_full_flow_three_roles(hub):
 
     # casebook is locked after signing
     with pytest.raises(HTTPException) as e:
-        await ui.op(kind="add_codelist_entries", target_id="PKTPT", entries=["999 h"])
+        await builder.op(kind="add_codelist_entries", target_id="PKTPT", entries=["999 h"])
     assert e.value.status_code == 409
 
     # CRO
@@ -221,7 +238,8 @@ async def test_option_b_then_back_to_a(hub):
     ui = await sponsor_to_approval(hub, "B")
     await ui.until(lambda: ui.agent.question is not None)  # B's audit finding: missing 48 h check
     await ui.agent.handle_intent("approve")
-    await ui.until(ui.gate("approve"), timeout=20)
+    await ui.until(lambda: st.flow.state == "handoff_build")
+    await cro_builds(hub)
     assert st.amendment["chosen"] == "B" and any(g["id"] == "PKU" for g in st.draft["event_groups"])
     await ui.agent.on_utterance("try option A instead", typed=True)
     await ui.until(lambda: ui.agent.question is not None and st.amendment["chosen"] == "A")
@@ -229,7 +247,8 @@ async def test_option_b_then_back_to_a(hub):
     await ui.agent.handle_intent("approve")
     await ui.until(lambda: ui.agent.question is not None and "OP-05" in str(ui.agent.question["finding"]))
     await ui.agent.handle_intent("approve")
-    await ui.until(ui.gate("approve"), timeout=20)
+    await ui.until(lambda: st.flow.state == "handoff_build")
+    await cro_builds(hub)
     assert casebook.content_hash(st.draft) == st.amendment["build_check"]["expected_hash"]
     assert len(st.draft["review_plans"][0]["coverage"]["PK"]) == 15  # kept this time
 
@@ -237,11 +256,12 @@ async def test_option_b_then_back_to_a(hub):
 async def test_stop_pauses_and_resume_continues(hub):
     st = hub.store
     ui = await sponsor_to_approval(hub)
-    ui.delay = 0.02  # a UI that takes time, like the real one
     await ui.until(lambda: ui.agent.question is not None)
     await ui.agent.handle_intent("approve")
     await ui.until(lambda: ui.agent.question is not None and "OP-05" in str(ui.agent.question["finding"]))
     await ui.agent.handle_intent("approve")
+    await ui.until(lambda: st.flow.state == "handoff_build")
+    ui = await cro_builds(hub, delay=0.02, wait=False)  # a UI that takes time, like the real one
     await ui.until(lambda: len(st.draft["events"]) > len(st.v1["events"]))
     await ui.agent.on_utterance("stop", typed=True)
     await asyncio.sleep(0.15)
@@ -249,14 +269,14 @@ async def test_stop_pauses_and_resume_continues(hub):
     await asyncio.sleep(0.2)
     assert len(st.ledger.entries) == n and st.flow.state == "build"  # nothing happens while paused
     await ui.agent.on_utterance("continue", typed=True)
-    await ui.until(ui.gate("approve"), timeout=20)
+    await ui.until(lambda: st.flow.state == "gate_approve", timeout=20)
 
 
 async def test_roles_cannot_act_out_of_turn(hub):
     st = hub.store
     cro = login(hub, CRO)
     await cro.agent.greet()
-    assert "has not signed" in cro.said[-1]
+    assert "has not chosen a design" in cro.said[-1]
     await cro.agent.on_utterance("deploy it", typed=True)
     assert st.flow.state == "intake" and "Nothing is waiting" in cro.said[-1]
     with pytest.raises(HTTPException):

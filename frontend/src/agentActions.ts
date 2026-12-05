@@ -11,7 +11,9 @@ export type ActResult = { ok: boolean; error?: string; message?: string; tree: T
 let halted = false
 export const halt = () => { halted = true }
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms))
-const speed = () => (get().fast ? 0.12 : 1)
+// demo mode moves the cursor a little faster so the build fits in a live demo; ?speed=1 restores the normal pace
+const demoSpeed = Number(new URLSearchParams(location.search).get('speed')) || 0.8
+const speed = () => (get().fast ? 0.12 : get().snap?.demo ? demoSpeed : 1)
 
 export function find(id: string): HTMLElement | null {
   return document.querySelector<HTMLElement>(`[data-agent-id="${CSS.escape(id)}"]`)
@@ -138,7 +140,7 @@ async function doAction(a: Action): Promise<{ error?: string; expected?: string 
         for (let i = 1; i <= text.length; i++) {
           if (halted) return { error: 'Stopped by the user.' }
           setNative(el, text.slice(0, i))
-          await sleep(14)
+          await sleep(14 * speed())
         }
       }
       return { expected: `The field "${id}" shows “${text}”.` }

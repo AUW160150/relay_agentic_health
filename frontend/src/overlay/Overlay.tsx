@@ -5,6 +5,7 @@ import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 import { api, decide, get, refresh, set, useStore, utter, Proof } from '../store'
 import { hush, startVoice, stopVoice } from '../voice'
 import { Kind, Signature } from '../edc/Shared'
+import { usd } from '../edc/Billing'
 
 pdfjs.GlobalWorkerOptions.workerSrc = workerUrl
 
@@ -23,14 +24,37 @@ export function Dot({ onClick }: { onClick?: () => void }) {
 export function SayBox() {
   const [text, setText] = useState('')
   const voice = useStore(s => s.voice)
-  const submit = (e: FormEvent) => { e.preventDefault(); if (text.trim()) { hush(); utter(text, { typed: true }); setText('') } }
+  const timer = useRef<number | undefined>(undefined)
+  const sendText = (t: string) => { if (t.trim()) { hush(); utter(t, { typed: true }); setText('') } }
+  const submit = (e: FormEvent) => { e.preventDefault(); clearTimeout(timer.current); sendText(text) }
+  // A dictation tool (Wispr Flow and the like) drops a whole phrase into the box at once. Send it
+  // after a short pause so speaking needs no Enter key. Typing by hand, one key at a time, never triggers this.
+  const change = (v: string) => {
+    clearTimeout(timer.current)
+    if (v.length - text.length > 3) timer.current = window.setTimeout(() => sendText(v), 1100)
+    setText(v)
+  }
   return (
     <form className="say" onSubmit={submit} data-no-shot>
-      <input value={text} onChange={e => setText(e.target.value)} placeholder="Say it, or type here" aria-label="Type to the agent" />
+      <input value={text} onChange={e => change(e.target.value)} placeholder="Type or dictate" aria-label="Type to the agent" autoFocus />
       <button type="button" className={`mic ${voice === 'on' ? 'on' : ''}`} onClick={() => (voice === 'on' ? stopVoice() : startVoice())} aria-pressed={voice === 'on'} aria-label={voice === 'on' ? 'Turn the microphone off' : 'Turn the microphone on'} title={voice === 'error' ? get().voiceError ?? '' : 'Microphone'}>
         <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-6a3.5 3.5 0 0 0-7 0v6A3.5 3.5 0 0 0 12 15Zm6-3.5a6 6 0 0 1-12 0H4a8 8 0 0 0 7 7.9V22h2v-2.6a8 8 0 0 0 7-7.9Z" /></svg>
       </button>
     </form>
+  )
+}
+
+/** The two follow-ups of the walk-through, offered once there is something to show. */
+export function NextSteps() {
+  const snap = useStore(s => s.snap)
+  const d = useStore(s => s.dot)
+  const q = useStore(s => s.question)
+  if (!snap.billing || q || d.state !== 'waiting' || snap.flow.state === 'gate_option') return null
+  return (
+    <div className="steps" data-no-shot>
+      <button onClick={() => decide('show_invoice')}>Show the invoice impact</button>
+      <button onClick={() => decide('run_audit')}>Run a quick audit</button>
+    </div>
   )
 }
 
@@ -86,11 +110,14 @@ export function ModelsPanel() {
     detail: voice === 'on' ? (speaking ? 'Speaking' : 'Listening') : voice === 'error' ? 'Unavailable' : 'Microphone off',
   })
   const running = rows.filter((r: any) => r.status === 'running').length
+  const [all, setAll] = useState(false)
+  const shown = all ? rows : rows.filter((r: any) => r.status !== 'idle')
   return (
     <section className="models" aria-label="Models at work">
-      <header><b>Models at work</b><span className="mono">{running ? `${running} running` : 'idle'}{costs?.calls ? ` · ${costs.calls} calls · $${costs.total_usd.toFixed(2)}` : ''}</span></header>
+      <header><b>Models</b><span className="mono">{running ? `${running} running` : 'idle'}{costs?.calls ? ` · ${costs.calls} calls · $${costs.total_usd.toFixed(2)}` : ''}</span>
+        <button className="btn sm" onClick={() => setAll(!all)} aria-expanded={all}>{all ? 'Less' : 'All'}</button></header>
       <ol>
-        {rows.map((r: any) => (
+        {shown.map((r: any) => (
           <li key={r.job} className={r.status} title={r.what}>
             <span className="st" aria-label={r.status}>{r.status === 'running' ? <i className="spinner" /> : r.status === 'done' ? '✓' : r.status === 'failed' ? '!' : ''}</span>
             <div>
@@ -117,7 +144,7 @@ export function ProofRail() {
           <button className="btn sm" onClick={async () => setVer(await api('/api/ledger/verify'))}>Verify chain</button></header>
         {ver && <div className={`verline ${ver.ok ? 'ok' : 'bad'}`} role="status">{ver.ok ? `✓ ${ver.checked} entries recomputed, chain intact` : `Chain broken at entry ${ver.broken_at}`}</div>}
         <div className="list" ref={list}>
-          {proofs.length === 0 && <div className="empty">Each step the agent takes lands here with who did it, the protocol page, the check it passed and its hash.</div>}
+          {proofs.length === 0 && <div className="empty">Every step lands here: who did it, the source page, the check it passed.</div>}
           {proofs.slice().reverse().map(p => <ProofCard key={p.seq} p={p} />)}
         </div>
         {ledger && <div className="headhash mono" title={ledger.head}>head {ledger.head.slice(0, 20)}…</div>}
@@ -134,6 +161,7 @@ export function GatePanel() {
   const st = snap.flow.state
   const mine = snap.flow.owner === snap.user.role
   const a = snap.amendment
+  const bill = snap.billing?.by_option
   if (q) return (
     <div className="gatepanel" role="group" aria-label="The agent is asking" data-no-shot>
       <h3>{q.text}</h3>
@@ -141,7 +169,7 @@ export function GatePanel() {
         <button className="btn ok" onClick={() => decide('approve')}>{q.yes}</button>
         <button className="btn" onClick={() => decide('reject')}>{q.no}</button>
         <button className="btn" onClick={() => decide('explain')}>Why?</button>
-        <button className="btn" onClick={() => decide('show_source')}>Show me the source</button>
+        <button className="btn" onClick={() => decide('show_source')}>Source</button>
       </div>
     </div>
   )
@@ -153,13 +181,14 @@ export function GatePanel() {
         <button key={o.id} className={`opt ${o.recommended ? 'rec' : ''}`} onClick={() => decide('choose_option', o.id)}>
           <b>Option {o.id}</b> {o.recommended && <span className="pill blue">Recommended</span>}
           <p>{o.tradeoff}</p>
-          <div className="pc">{a.audits[o.id] ? `${a.audits[o.id].findings.filter((f: any) => f.routed).length} audit finding(s) need you` : ''}</div>
+          <div className="pc">{bill?.[o.id] && <span><b>{usd(bill[o.id].total)}</b> invoice impact</span>}{a.audits[o.id] && <span>{a.audits[o.id].findings.filter((f: any) => f.routed).length} audit findings for you</span>}</div>
         </button>))}</div>
     </div>
   )
   if (st === 'gate_approve') return (
     <div className="gatepanel" role="group" aria-label="Approve the build" data-no-shot>
       <h3>Approve this build for signature?</h3>
+      {snap.billing && <p className="gp-note">It adds {usd(snap.billing.total)} across {snap.billing.docs.length} contract documents. <a onClick={() => set({ canvas: true, page: 'billing' })}>See the invoice impact</a></p>}
       <div className="bar" style={{ margin: 0 }}>
         <button className="btn ok" onClick={() => decide('approve')}>Approve</button>
         <button className="btn" onClick={() => decide('reject')}>Reject</button>
@@ -174,7 +203,7 @@ export function GatePanel() {
       <div className="bar" style={{ margin: 0 }}>
         <button className="btn org" onClick={() => decide('sign')}>Sign…</button>
         {st === 'sign' && <button className="btn" onClick={() => decide('undo')}>Go back</button>}
-        <span className="muted">Voice can approve. Signing needs your user ID and password.</span>
+
       </div>
     </div>
   )
@@ -220,7 +249,7 @@ export function SignDialog() {
             {err && <div className="err" role="alert">{err}</div>}
             <div className="fld"><label htmlFor="sg1">User ID</label><input id="sg1" ref={first} value={uid} onChange={e => setUid(e.target.value)} autoComplete="username" required /></div>
             <div className="fld"><label htmlFor="sg2">Password</label><input id="sg2" type="password" value={pw} onChange={e => setPw(e.target.value)} autoComplete="current-password" required /></div>
-            <div className="muted">Enter both again, even though you are signed in. A spoken “yes” is not a signature.</div>
+            <div className="muted">Enter both again. A spoken “yes” is not a signature.</div>
           </div>
           <div className="ft"><button className="btn org" disabled={busy || !uid || !pw}>{busy ? 'Signing…' : `Sign: ${sign.meaning}`}</button></div>
         </>}

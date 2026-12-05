@@ -12,8 +12,8 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import agents, casebook, config, llm, pdfutil, rules, seed
-from .orchestrator import PAGES, Agent, Store
+from . import agents, billing, casebook, config, llm, pdfutil, rules, seed
+from .orchestrator import PAGES, Agent, Store, _nav_model
 from .signatures import MEANINGS, SignatureError, check_password, manifestation
 
 app = FastAPI(title="RELAY Agent")
@@ -66,7 +66,7 @@ class Login(BaseModel):
 @app.get("/api/accounts")
 def accounts():
     st = hub.store
-    return {"mode": config.mode(), "has_key": bool(config.api_key()) or llm.recorder.replaying, "replaying": llm.recorder.session if llm.recorder.replaying else None,
+    return {"mode": config.mode(), "demo": config.demo(), "has_key": bool(config.api_key()) or llm.recorder.replaying or config.demo(), "replaying": llm.recorder.session if llm.recorder.replaying else None,
             "demo_password": seed.DEMO_PASSWORD,
             "study": st.study, "accounts": [{"user_id": k, "name": u["name"], "title": u["title"], "role": u["role"], "org": u["org"],
                                               "site_id": u.get("site_id")} for k, u in st.users.items()]}
@@ -141,7 +141,7 @@ def snapshot(authorization: str | None = Header(None)):
     current = st.casebooks.get(2) if 2 in st.casebooks else st.draft
     f = ag.flow
     out = {
-        "mode": config.mode(), "fixture": agents.fixture_mode(), "replaying": llm.recorder.session if llm.recorder.replaying else None, "today": seed.TODAY.isoformat(),
+        "mode": config.mode(), "fixture": agents.fixture_mode(), "demo": config.demo(), "replaying": llm.recorder.session if llm.recorder.replaying else None, "today": seed.TODAY.isoformat(),
         "user": {"user_id": ag.user_id, **{k: ag.user[k] for k in ("name", "title", "role", "org")}, "site_id": ag.site_id},
         "study": st.study, "registry_fetched": st.registry_fetched,
         "flow": {"state": f.state, "owner": f.owner, "allowed": f.allowed(ag.role), "global": st.flow.state, "history": st.flow.history[-30:]},
@@ -159,6 +159,7 @@ def snapshot(authorization: str | None = Header(None)):
         "question": ({"text": ag.question["text"], "finding": ag.question["finding"], "yes": "Keep it", "no": "Drop it" if ag.question["can_drop"] else "Stop"} if ag.question else None),
         "costs": {"total_usd": round(sum(c["cost_usd"] for c in st.costs), 4), "calls": len(st.costs)},
         "nav_stats": ag.nav_stats,
+        "billing": billing.impact(st, ag.role, ag.site_id),
     }
     if ag.role == "site":
         site = st.site(ag.site_id)
@@ -223,8 +224,8 @@ async def upload(file: UploadFile = File(...), authorization: str | None = Heade
 async def draft_op(op: dict, authorization: str | None = Header(None)):
     ag = auth(authorization)
     st = hub.store
-    if ag.role != "sponsor":
-        raise HTTPException(403, "Only the sponsor can change the casebook design.")
+    if ag.role != "cro":
+        raise HTTPException(403, "Only the CRO can change the casebook build.")
     if st.flow.state != "build":
         raise HTTPException(409, "The casebook is locked. It can only be changed while a build is in progress.")
     goal = ag.current_goal
@@ -238,7 +239,7 @@ async def draft_op(op: dict, authorization: str | None = Header(None)):
         action=op["kind"], record=op.get("target_id"), before=res["before"], after=res["after"],
         reason=src.get("rationale") if goal else "Entered by hand",
         source={"page": src.get("source_page"), "quote": src.get("source_quote"), "op_id": src.get("op_id")} if src else None,
-        model=(agents.fixtures.FIXTURE_MODEL if agents.fixture_mode() else config.job("navigator")["model"]) if goal else None,
+        model=_nav_model() if goal else None,
         prompt_hash=st.build().get("prompt_hash") if goal and st.build() else None)
     await hub.broadcast({"type": "changed"})
     return {"ok": True, **res}
@@ -293,11 +294,27 @@ async def transition_calculate(authorization: str | None = Header(None)):
     return st.plans[ag.site_id]
 
 
+class Lines(BaseModel):
+    line_ids: list[str]
+
+
+@app.post("/api/billing/check")
+async def billing_check(body: Lines, authorization: str | None = Header(None)):
+    """A person confirms the invoice lines that are theirs to check. Who that is depends on the party."""
+    ag = auth(authorization)
+    try:
+        done = billing.check(hub.store, ag.role, ag.site_id, ag.user_id, ag.user["name"], body.line_ids)
+    except ValueError as e:
+        raise HTTPException(409, str(e))
+    await hub.broadcast({"type": "changed"})
+    return {"ok": True, "checked": done}
+
+
 def _log_ui(ag: Agent, action: str, record: str, before, after):
     goal = ag.current_goal
     hub.store.ledger.append(actor_type="ai" if goal else "person", actor_id="navigator" if goal else ag.user_id, role=ag.role, action=action,
                             record=record, before=before, after=after, reason=(goal or {}).get("goal", "Entered by hand")[:200],
-                            model=(agents.fixtures.FIXTURE_MODEL if agents.fixture_mode() else config.job("navigator")["model"]) if goal else None)
+                            model=_nav_model() if goal else None)
 
 
 # ------------------------------------------------------------------ signature

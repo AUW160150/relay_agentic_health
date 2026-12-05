@@ -179,33 +179,13 @@ export function stopVoice() {
   set({ voice: 'off' })
 }
 
-/** Speak a line. Live voice when the session is on; otherwise the browser's own speech
- *  synthesis, which is a fallback only and is labelled as such in the UI. */
+/** Speak a line, only when the person has turned the live voice session on. Otherwise the agent
+ *  is silent and its words are on screen: the browser's synthetic voice is no longer used. */
 export function speak(text: string) {
   said = text
-  if (session) {
-    try { session.sendClientContent({ turns: [{ role: 'user', parts: [{ text: `SAY: ${text}` }] }], turnComplete: true }); return } catch { /* fall through */ }
-  }
-  if (get().fast || !('speechSynthesis' in window)) return
-  window.speechSynthesis.cancel()
-  const u = new SpeechSynthesisUtterance(text)
-  // The browser's default voice follows the system language, which may not be English.
-  u.lang = 'en-US'
-  const v = englishVoice()
-  if (v) u.voice = v
-  u.rate = 1.08
-  u.onstart = () => set({ speaking: true })
-  u.onend = () => set({ speaking: false })
-  window.speechSynthesis.speak(u)
+  if (!session) return
+  try { session.sendClientContent({ turns: [{ role: 'user', parts: [{ text: `SAY: ${text}` }] }], turnComplete: true }) } catch { /* the line is on screen */ }
 }
-
-function englishVoice(): SpeechSynthesisVoice | null {
-  const voices = window.speechSynthesis.getVoices()
-  return voices.find(v => v.lang === 'en-US' && v.localService) ?? voices.find(v => v.lang === 'en-US')
-    ?? voices.find(v => v.lang.startsWith('en')) ?? null
-}
-// voices load asynchronously in some browsers; asking once makes them available for the first line
-if ('speechSynthesis' in window) { window.speechSynthesis.getVoices(); window.speechSynthesis.onvoiceschanged = () => {} }
 
 export function hush() {
   stopPlayback()

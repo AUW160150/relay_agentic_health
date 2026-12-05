@@ -7,7 +7,8 @@ import { startVoice, stopVoice } from './voice'
 import { AiRecord, Audit, Brand, Chrome, Compare } from './edc/Shared'
 import { Amendment, Codelists, Events, Forms, Review, Rules, Schedule, Tests } from './edc/Studio'
 import { Changes, Deployment, Rollout, Transition, Versions } from './edc/CroSite'
-import { AgentBar, Cursor, Dot, GatePanel, Heard, PdfDialog, ProofRail, ProtocolPage, SayBox, SignDialog } from './overlay/Overlay'
+import { Billing } from './edc/Billing'
+import { AgentBar, Cursor, Dot, GatePanel, Heard, NextSteps, PdfDialog, ProofRail, ProtocolPage, SayBox, SignDialog } from './overlay/Overlay'
 
 // The orchestrator asks this browser to act; the action layer does it and reports back.
 on('act', async m => {
@@ -17,7 +18,7 @@ on('act', async m => {
     return
   }
   if (!get().canvas) { set({ canvas: true }); await new Promise(r => setTimeout(r, 80)) }
-  const res = await perform(m.action, { shot: !get().snap?.fixture })
+  const res = await perform(m.action, { shot: !(get().snap?.fixture || get().snap?.demo) })
   send({ type: 'act_result', id: m.id, ...res })
 })
 on('halt', () => halt())
@@ -25,7 +26,7 @@ on('halt', () => halt())
 const PAGES: Record<string, () => React.JSX.Element> = {
   amendment: Amendment, schedule: Schedule, events: Events, forms: Forms, codelists: Codelists, rules: Rules, review: Review, tests: Tests,
   compare: Compare, protocol: ProtocolPage, record: AiRecord, audit: Audit, versions: Versions, deployment: Deployment, rollout: Rollout,
-  changes: Changes, transition: Transition,
+  changes: Changes, transition: Transition, billing: Billing,
 }
 
 const ROLES = [
@@ -33,98 +34,120 @@ const ROLES = [
   { role: 'cro', label: 'CRO', sub: 'Study manager' },
   { role: 'site', label: 'Site', sub: 'Coordinator' },
 ] as const
+type Role = (typeof ROLES)[number]['role']
+const initials = (name: string) => name.split(' ').map(x => x[0]).join('').slice(0, 2)
+
+const CARDS: { role: Role; tag: string; h: string; p: string }[] = [
+  { role: 'sponsor', tag: 'Sponsor', h: 'Decide and sign', p: 'The agent reads the amendment and shows what each design costs. You choose, then approve and sign the verified build.' },
+  { role: 'cro', tag: 'CRO', h: 'Build and roll out', p: 'The agent enters the chosen design in the casebook, tests it, and after sign-off deploys it to every approved site.' },
+  { role: 'site', tag: 'Site', h: 'Run the visits', p: 'See what changes for participants already enrolled at your site, then sign off.' },
+]
 
 function Landing() {
   const [info, setInfo] = useState<any>(null)
-  const [view, setView] = useState<'home' | 'signin'>(location.hash === '#signin' ? 'signin' : 'home')
-  const [role, setRole] = useState<'sponsor' | 'cro' | 'site'>('sponsor')
+  const [role, setRole] = useState<Role | null>(location.hash === '#signin' ? 'sponsor' : null)
   const [site, setSite] = useState('')
   const [uid, setUid] = useState('')
   const [pw, setPw] = useState('')
   const [err, setErr] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
-  useEffect(() => { api('/api/accounts').then(setInfo).catch(e => setErr(`The server is not reachable: ${e.message}`)) }, [])
+  useEffect(() => { api('/api/accounts').then(i => { setInfo(i); setPw(i.demo_password) }).catch(e => setErr(`The server is not reachable: ${e.message}`)) }, [])
   const accounts = (info?.accounts ?? []) as any[]
   const sites = accounts.filter(a => a.role === 'site')
-  useEffect(() => {
-    const a = role === 'site' ? sites.find(s => s.site_id === site) ?? sites[0] : accounts.find(x => x.role === role)
-    if (a) { setUid(a.user_id); if (role === 'site' && !site) setSite(a.site_id) }
-  }, [role, site, info])
+  const account = role === 'site' ? sites.find(s => s.site_id === site) ?? sites[0] : accounts.find(x => x.role === role)
+  useEffect(() => { if (account) { setUid(account.user_id); if (role === 'site' && !site) setSite(account.site_id) } }, [role, site, info])
   const submit = async (e: FormEvent) => {
     e.preventDefault(); setBusy(true); setErr(null)
     try { await login(uid.trim(), pw) } catch (x: any) { setErr(x.message) } finally { setBusy(false) }
   }
-  const modeNote = info?.mode === 'fixture' ? 'Fixture mode: hand-written test data, no model calls.' : info && !info.has_key ? 'No GEMINI_API_KEY on the server: model steps will fail.' : null
+  const modeNote = info?.mode === 'fixture' ? 'Fixture mode: hand-written test data.' : info && !info.has_key ? 'No GEMINI_API_KEY on the server: model steps will fail.' : null
 
-  const pick = (r: 'sponsor' | 'cro' | 'site') => { setRole(r); setView('signin'); window.scrollTo(0, 0) }
-
-  if (view === 'signin') return (
+  if (role) return (
     <div className="land">
       <div className="head"><Brand dark /></div>
       <form className="signin" onSubmit={submit}>
-        <button type="button" className="back" onClick={() => setView('home')}>← All roles</button>
-        <div className="eye">Sign in</div>
-        <h2>Open your workspace</h2>
-        <p>Choose a role. The agent catches you up and tells you what is yours to do.</p>
+        <button type="button" className="back" onClick={() => setRole(null)}>← Back</button>
+        <h2>Sign in</h2>
         <div className="roles" role="radiogroup" aria-label="Role">
           {ROLES.map(r => <button type="button" key={r.role} role="radio" aria-checked={role === r.role} className={role === r.role ? 'on' : ''} onClick={() => setRole(r.role)}><b>{r.label}</b><small>{r.sub}</small></button>)}
         </div>
+        {account && <div className="persona"><span className="avatar" aria-hidden>{initials(account.name)}</span><span><b>{account.name}</b><small>{account.title} · {account.org}</small></span></div>}
         {role === 'site' && <label className="sf">Site<select value={site} onChange={e => setSite(e.target.value)}>{sites.map(s => <option key={s.site_id} value={s.site_id}>{s.site_id} · {s.org}</option>)}</select></label>}
         {err && <div className="err" role="alert">{err}</div>}
         <label className="sf">User ID<input value={uid} onChange={e => setUid(e.target.value)} autoComplete="username" required /></label>
         <label className="sf">Password<input type="password" value={pw} onChange={e => setPw(e.target.value)} autoComplete="current-password" required /></label>
         <button className="btn big" disabled={busy || !info}>{busy ? 'Signing in…' : 'Sign in'}</button>
-        {info && <div className="w-disc">Demo sign-in accepts any password. Signing a record needs the real one: <code>{info.demo_password}</code>.{modeNote && <> <b style={{ color: 'var(--red)' }}>{modeNote}</b></>}</div>}
+        <div className="w-disc">Demo account, password prefilled.{modeNote && <> <b style={{ color: 'var(--red)' }}>{modeNote}</b></>}</div>
       </form>
-      <div className="foot2"><span>Independent concept. Not affiliated with or endorsed by Veeva Systems.</span></div>
+      <div className="foot2"><span>Independent concept. Not affiliated with Veeva Systems.</span></div>
     </div>
   )
 
-  const CARDS = [
-    { role: 'sponsor' as const, tag: 'Sponsor / Data manager', h: 'I approve the casebook change', p: 'The agent reads the amendment, proposes designs, builds the one you choose and proves it. You approve and sign.', stats: [['97', 'Protocol pages read'], ['6', 'Models, one job each']], go: 'Sign in as Sponsor' },
-    { role: 'cro' as const, tag: 'CRO / Study manager', h: 'I deploy and roll out', p: 'A signed casebook arrives ready. The agent deploys it and rolls it out to every site with ethics approval.', stats: [[String(info?.study ? 27 : 27), 'Sites in the study'], ['2', 'Signature checks before deploy']], go: 'Sign in as CRO' },
-    { role: 'site' as const, tag: 'Site / Coordinator', h: 'I run the visits', p: 'See what changes at your site and how the new schedule maps onto participants already enrolled. Then sign off.', stats: [['7', 'New visits in this amendment'], ['0', 'Models in the transition plan']], go: 'Sign in as Site' },
-  ]
-  const ART = [
-    <svg key="a" className="art" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g stroke="#14b8a6" strokeWidth="1.5" fill="none" opacity=".7">{[40, 80, 120, 160, 200, 240].map(y => <path key={y} d={`M70 ${y}h260`} />)}<path d="M70 40v200M330 40v200" /></g>{[[110, 80], [190, 120], [250, 160], [150, 200], [290, 80]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r="7" fill={i % 2 ? '#f59e0b' : '#14b8a6'} opacity=".8" />)}</svg>,
-    <svg key="b" className="art" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g stroke="#14b8a6" strokeWidth="1.2" opacity=".6">{[[200, 150, 90, 60], [200, 150, 320, 70], [200, 150, 70, 220], [200, 150, 330, 230], [200, 150, 200, 40], [320, 70, 370, 150]].map(([x1, y1, x2, y2], i) => <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} />)}</g>{[[200, 150, 12], [90, 60, 8], [320, 70, 8], [70, 220, 7], [330, 230, 8], [200, 40, 7], [370, 150, 6]].map(([x, y, r], i) => <circle key={i} cx={x} cy={y} r={r} fill={i === 4 || i === 6 ? '#f59e0b' : '#14b8a6'} opacity=".8" />)}</svg>,
-    <svg key="c" className="art" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M40 150h320" stroke="#14b8a6" strokeWidth="1.5" opacity=".6" />{[60, 105, 150, 195, 240, 285, 330].map((x, i) => <g key={x}><path d={`M${x} 150v${i % 2 ? -46 : 46}`} stroke="#14b8a6" strokeWidth="1.2" opacity=".5" /><circle cx={x} cy={150 + (i % 2 ? -46 : 46)} r="7" fill={i === 2 || i === 5 ? '#f59e0b' : '#14b8a6'} opacity=".8" /></g>)}</svg>,
-  ]
   return (
     <div className="land">
-      <div className="head"><Brand dark /><p>A protocol amendment, carried by voice from the PDF to a signed, validated EDC build</p></div>
+      <div className="head"><Brand dark /><h1>A protocol amendment, carried from the PDF to a signed EDC build</h1><p>Choose who you are. The agent picks up where the last person left off.</p></div>
       <div className="cards">
-        {CARDS.map((c, i) => (
-          <button key={c.role} className="rolecard" onClick={() => pick(c.role)}>
-            {ART[i]}
+        {CARDS.map(c => (
+          <button key={c.role} className="rolecard" onClick={() => { setRole(c.role); window.scrollTo(0, 0) }}>
             <span className="tagp">{c.tag}</span>
             <h2>{c.h}</h2>
             <p>{c.p}</p>
-            <div className="stats">{c.stats.map(([n, l]) => <div key={l}><b>{n}</b><span>{l}</span></div>)}</div>
-            <span className="go">{c.go} →</span>
+            <span className="go">Sign in as {c.tag} →</span>
           </button>
         ))}
       </div>
-      <div className="foot2"><span>21 CFR Part 11 signatures</span><span>ALCOA+ audit ledger</span><span>{info ? `${info.study.nct} · ${info.study.num}` : 'ClinicalTrials.gov registry data'}</span><span>Independent concept, not affiliated with Veeva Systems</span>{modeNote && <span style={{ color: '#fca5a5' }}>{modeNote}</span>}</div>
+      <div className="foot2"><span>{info ? `${info.study.nct} · ${info.study.num}` : ' '}</span><span>Independent concept, not affiliated with Veeva Systems</span>{modeNote && <span style={{ color: '#fca5a5' }}>{modeNote}</span>}</div>
     </div>
   )
 }
 
-function Strip() {
+/** One bar for the whole session: who is signed in, where the amendment is in the relay, and the view switch. */
+function TopBar() {
   const snap = useStore(s => s.snap)
   const canvas = useStore(s => s.canvas)
   const voice = useStore(s => s.voice)
   const verr = useStore(s => s.voiceError)
+  const [menu, setMenu] = useState(false)
+  const u = snap.user
+  const role = ROLES.find(r => r.role === u.role)!
+  // demo accounts: hand the baton to the next person without going back through the sign-in page
+  const switchTo = async (r: Role) => {
+    const live = (snap.sites as any[]).find(s => s.id === 'CN-108' && s.deployed) ?? (snap.sites as any[]).find(s => s.deployed) ?? snap.sites[0]
+    const id = r === 'sponsor' ? 'elena.marsh@sponsor.example' : r === 'cro' ? 'jordan.morgan@cro.example' : `coord.${live.id.toLowerCase()}@site.example`
+    setMenu(false); stopVoice(); logout()
+    try { await login(id, 'demo') } catch (e: any) { toast(e.message) }
+  }
+  const reset = async () => { setMenu(false); if (confirm('Reset the study to its starting state? This clears the build, the signatures and the audit trail for everyone.')) await api('/api/reset', { method: 'POST' }) }
   return (
-    <div className="strip" data-no-shot>
-      {snap.fixture && <span className="fx" title="Hand-written test data. Nothing here is model output.">FIXTURE MODE · not model output</span>}
-      {snap.replaying && <span className="fx" style={{ background: 'var(--amber)' }} title="Model responses are played back from a recorded live session.">REPLAY of recorded session “{snap.replaying}”</span>}
-      {voice === 'error' && <span title={verr ?? ''}>voice unavailable: {verr?.slice(0, 60)}</span>}
+    <header className="top" data-no-shot>
+      <Brand />
+      <ol className="track" aria-label="Where the amendment is">
+        {snap.briefing.roles.map((r: any) => (
+          <li key={r.role} className={`${r.state} ${r.role === u.role ? 'me' : ''}`} title={r.text}><i>{r.state === 'done' ? '✓' : ''}</i>{r.label}</li>
+        ))}
+      </ol>
       <span className="sp" />
-      <button onClick={() => set({ canvas: !canvas })}>{canvas ? 'Hide workspace' : 'Show workspace'}</button>
-      <button onClick={async () => { if (confirm('Reset the whole study to its starting state? This clears the build, the signatures and the audit trail for everyone.')) await api('/api/reset', { method: 'POST' }) }}>Reset demo</button>
-      <button onClick={() => { stopVoice(); logout() }}>Sign out</button>
-    </div>
+      {snap.demo && <span className="tag" title="Reading, planning and audit are played back from a recorded live run. Data entry is scripted. No model calls.">Cached demo</span>}
+      {snap.fixture && <span className="tag bad" title="Hand-written test data. Nothing here is model output.">Fixture</span>}
+      {snap.replaying && <span className="tag" title="Model responses are played back from a recorded live session.">Replay · {snap.replaying}</span>}
+      {voice === 'error' && <span className="tag bad" title={verr ?? ''}>Voice unavailable</span>}
+      <div className="seg" role="tablist" aria-label="View">
+        <button role="tab" aria-selected={!canvas} className={canvas ? '' : 'on'} onClick={() => set({ canvas: false })}>Agent</button>
+        <button role="tab" aria-selected={canvas} className={canvas ? 'on' : ''} onClick={() => set({ canvas: true })}>Workspace</button>
+      </div>
+      <div className="me">
+        <button className="me-btn" onClick={() => setMenu(!menu)} aria-expanded={menu} aria-label={`Signed in as ${u.name}, ${role.label}`}>
+          <span><b>{u.name}</b><small>{role.label} · {u.role === 'site' ? u.site_id : u.title}</small></span>
+          <span className={`avatar ${u.role}`} aria-hidden>{initials(u.name)}</span>
+        </button>
+        {menu && <div className="me-menu" role="menu" onMouseLeave={() => setMenu(false)}>
+          {ROLES.filter(r => r.role !== u.role).map(r => <button key={r.role} role="menuitem" onClick={() => switchTo(r.role)}>Switch to {r.label}</button>)}
+          <hr />
+          <button role="menuitem" onClick={reset}>Reset demo</button>
+          <button role="menuitem" onClick={() => { stopVoice(); logout() }}>Sign out</button>
+        </div>}
+      </div>
+    </header>
   )
 }
 
@@ -168,7 +191,6 @@ function Presence() {
   const b = snap.briefing
   return (
     <div className={`presence voice ${drop ? 'drop' : ''}`} onDragOver={e => { if (canDrop) { e.preventDefault(); setDrop(true) } }} onDragLeave={() => setDrop(false)} onDrop={onDrop}>
-      <div className="v-who"><Brand /><span>{b.name} · {b.title}</span></div>
       <div className={`v-stage ${env ? 'with-env' : ''}`}>
       <div className="v-center">
         <Dot onClick={() => (voice === 'on' ? stopVoice() : startVoice())} />
@@ -176,9 +198,12 @@ function Presence() {
         {!question && <div className="line" role="status" aria-live="polite">{d.caption}</div>}
         <GatePanel />
         {b.task && !question && snap.flow.allowed.length > 0 && d.state === 'waiting' && !['gate_option', 'gate_approve'].includes(snap.flow.state) &&
-          <button className="v-do" onClick={() => decide('approve')}>Do it: {b.task}</button>}
+          <button className="v-do" onClick={() => decide('approve')}>{b.task}</button>}
+        {!b.task && !question && d.state === 'waiting' && snap.billing?.open && snap.billing.todo.length > 0 &&
+          <button className="v-do" onClick={() => set({ canvas: true, page: 'billing' })}>Check {snap.billing.todo.length} invoice line{snap.billing.todo.length !== 1 && 's'}</button>}
         <SayBox />
-        <div className="hint2">{canDrop ? 'Say “do it”, or drop a protocol PDF here.' : voice === 'on' ? 'The microphone is on. Say “stop” at any time.' : 'Select the orb to turn the microphone on, or type.'}</div>
+        <NextSteps />
+        {canDrop && <div className="hint2">Try “the new protocol came in, update the build”</div>}
       </div>
       {env && <EnvPanel />}
       </div>
@@ -199,12 +224,12 @@ export default function App() {
   const Page = PAGES[snap.pages.includes(page) ? page : snap.pages[0]]
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-      <Strip />
+      <TopBar />
       <div className="shell" style={{ flex: 1 }}>
         {canvas ? (
           <div style={{ flex: 1, minWidth: 0, position: 'relative', display: 'flex' }}>
             <div className="canvas" id="app-canvas"><Chrome><Page /></Chrome></div>
-            <div className="dock"><Heard /><GatePanel /><AgentBar /></div>
+            <div className="dock"><Heard /><GatePanel /><NextSteps /><AgentBar /></div>
           </div>
         ) : <Presence />}
         <ProofRail />

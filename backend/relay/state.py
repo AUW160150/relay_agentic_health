@@ -3,17 +3,18 @@ module decides which state may follow and which role may cause it."""
 from __future__ import annotations
 
 STATES = [
-    "intake", "diff", "plan", "audit", "gate_option", "build", "verify", "gate_approve", "sign",
+    "intake", "diff", "plan", "audit", "gate_option", "handoff_build", "build", "verify", "gate_approve", "sign",
     "handoff_cro", "deploy", "rollout", "handoff_site", "transition", "site_sign", "done",
 ]
 OWNER = {
-    **{s: "sponsor" for s in ["intake", "diff", "plan", "audit", "gate_option", "build", "verify", "gate_approve", "sign"]},
-    **{s: "cro" for s in ["handoff_cro", "deploy", "rollout"]},
+    # the sponsor decides and signs; the CRO builds, verifies, deploys
+    **{s: "sponsor" for s in ["intake", "diff", "plan", "audit", "gate_option", "gate_approve", "sign"]},
+    **{s: "cro" for s in ["handoff_build", "build", "verify", "handoff_cro", "deploy", "rollout"]},
     **{s: "site" for s in ["handoff_site", "transition", "site_sign"]},
     "done": None,
 }
 # Gates are the only states where the machine waits for a person.
-GATES = {"intake", "gate_option", "gate_approve", "sign", "handoff_cro", "rollout", "handoff_site", "site_sign"}
+GATES = {"intake", "gate_option", "handoff_build", "gate_approve", "sign", "handoff_cro", "rollout", "handoff_site", "site_sign"}
 
 # (state, event) -> next state
 TRANSITIONS: dict[tuple[str, str], str] = {
@@ -21,14 +22,15 @@ TRANSITIONS: dict[tuple[str, str], str] = {
     ("diff", "diff_done"): "plan",
     ("plan", "plan_done"): "audit",
     ("audit", "audit_done"): "gate_option",
-    ("gate_option", "choose_option"): "build",
+    ("gate_option", "choose_option"): "handoff_build",
+    ("handoff_build", "open_build"): "build",
     ("build", "build_done"): "verify",
     ("build", "build_aborted"): "gate_option",
     ("verify", "verify_passed"): "gate_approve",
     ("verify", "verify_failed"): "gate_option",
     ("gate_approve", "approve"): "sign",
     ("gate_approve", "reject"): "gate_option",
-    ("gate_approve", "choose_option"): "build",
+    ("gate_approve", "choose_option"): "handoff_build",
     ("sign", "signed"): "handoff_cro",
     ("sign", "undo"): "gate_approve",
     ("handoff_cro", "open_deploy"): "deploy",
@@ -41,7 +43,7 @@ TRANSITIONS: dict[tuple[str, str], str] = {
     ("site_sign", "signed"): "done",
 }
 # Events that only a person may raise (never a model on its own).
-HUMAN_EVENTS = {"open_amendment", "choose_option", "approve", "reject", "signed", "undo", "open_deploy", "open_transition"}
+HUMAN_EVENTS = {"open_amendment", "choose_option", "approve", "reject", "signed", "undo", "open_build", "open_deploy", "open_transition"}
 
 
 class TransitionError(Exception):

@@ -5,20 +5,25 @@ import { decide, set, uiPost, useStore } from '../store'
 import { Modal, PH, PageLink, fmtWin, num } from './Shared'
 
 const op = (body: any) => uiPost('/api/draft/op', body)
-const useCb = () => { const s = useStore(x => x.snap); return { snap: s, cb: s.draft as any, v1: s.v1 as any, canEdit: s.flow.global === 'build' && s.user.role === 'sponsor' } }
+const useCb = () => { const s = useStore(x => x.snap); return { snap: s, cb: s.draft as any, v1: s.v1 as any, canEdit: s.flow.global === 'build' && s.user.role === 'cro' } }
 const Locked = ({ canEdit, signed }: { canEdit: boolean; signed: boolean }) =>
   canEdit ? null : <div className="note blue">{signed ? 'Casebook version 2 is signed and locked.' : 'The casebook is read-only until a build is in progress.'}</div>
 
 // ------------------------------------------------------------------ Amendment
+const STATE: Record<string, string> = {
+  intake: 'Not opened', diff: 'Reading', plan: 'Planning', audit: 'Auditing', gate_option: 'Design to choose', handoff_build: 'Chosen · with the CRO to build', build: 'Building', verify: 'Verifying',
+  gate_approve: 'Ready to approve', sign: 'Ready to sign', handoff_cro: 'Signed · with the CRO', deploy: 'Deploying', rollout: 'Rollout to sign',
+  handoff_site: 'Live · with the sites', done: 'Complete',
+}
 export function Amendment() {
   const snap = useStore(s => s.snap)
   const a = snap.amendment
   const st = snap.flow.global
-  const mine = snap.flow.owner === 'sponsor'
+  const mine = snap.flow.owner === 'sponsor' && snap.user.role === 'sponsor'
   return (
     <>
       <PH title={a.title} sub={<>{snap.study.num} · {snap.study.brief} · {a.pdf_pages} pages · received {a.received}</>}>
-        <span className="pill gray">state: {st}</span>
+        <span className="pill gray">{STATE[st] ?? st}</span>
       </PH>
       {a.summary && <div className="note blue"><b>Summary of what changed.</b> {a.summary}</div>}
       {a.changes.length === 0 && <div className="note">The amendment has not been read yet. Ask the agent to open it.</div>}
@@ -45,7 +50,7 @@ export function Amendment() {
                 <div className="pc">+ {o.pros.join(' · ')}</div><div className="pc">− {o.cons.join(' · ')}</div>
                 {b && <div className="pc">{b.ops.length} operations · {b.tests_planned ? `${b.tests_planned.passed}/${b.tests_planned.total} subjects pass` : 'not validated'}{b.repaired && ' · repaired once'}</div>}
                 {au && <div className="pc">Audit: {au.findings.length} finding{au.findings.length !== 1 && 's'}{routed > 0 && <b style={{ color: 'var(--amber)' }}> · {routed} need a person</b>}</div>}
-                {mine && snap.flow.allowed.includes('choose_option') && b && <button className="btn sm pri" style={{ marginTop: 6 }} data-agent-id={`option-choose-${o.id}`} onClick={() => decide('choose_option', o.id)}>Build option {o.id}</button>}
+                {mine && snap.flow.allowed.includes('choose_option') && b && <button className="btn sm pri" style={{ marginTop: 6 }} data-agent-id={`option-choose-${o.id}`} onClick={() => decide('choose_option', o.id)}>Choose option {o.id}</button>}
               </div>)
           })}</div>
           {a.chosen && a.audits[a.chosen]?.findings.length > 0 && (
