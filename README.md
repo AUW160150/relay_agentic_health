@@ -10,6 +10,8 @@ Built for the Gemini 4 NYC hackathon. Independent concept; not affiliated with o
 
 ![Landing page](docs/shots/00-landing.png)
 
+> **Where this started.** This repository builds on an earlier project, [AUW160150/relay-agent](https://github.com/AUW160150/relay-agent), first committed on 21 November 2026. That code is imported unchanged in this repository's first commit. Built in this repository since: schedule options that trace each schedule change to the protocol page behind it, the sponsor → CRO → site carry-over of the chosen schedule, a cached demo mode, the link to the manual platform, and the hosted demo at <https://relay-agentic-health.onrender.com>.
+
 ## Contents
 
 - [Status](#status)
